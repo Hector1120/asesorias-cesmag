@@ -1,0 +1,238 @@
+/* PagePerfil.css - Enhanced Version */
+.perfil-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+  /*background: linear-gradient(135deg, #ffffff 0%, #003b7b 100%);*/
+  min-height: calc(100vh - 200px);
+  position: relative;
+  overflow: hidden;
+}
+
+.perfil-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 20%),
+    radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 20%);
+  opacity: 0.8;
+  z-index: 1;
+}
+
+.perfil-card {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  width: 100%;
+  max-width: 520px;
+  padding: 2.5rem;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.perfil-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.perfil-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 2.5rem;
+  position: relative;
+}
+
+.perfil-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #376d7f;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  position: relative;
+  border: 4px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.perfil-avatar:hover {
+  transform: scale(1.05);
+}
+
+.perfil-icon {
+  color: #ffffff;
+}
+
+.perfil-title {
+  color: white;
+  font-size: 2rem;
+  font-weight: 900;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.perfil-subtitle {
+  color: rgba(255, 255, 255, 0.774);
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+  font-weight: bold;
+}
+
+.perfil-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.perfil-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+  position: relative;
+}
+
+.perfil-item:hover {
+  transform: translateX(5px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
+}
+
+.perfil-item-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #376d7f;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.perfil-item:hover .perfil-item-icon {
+  transform: rotate(10deg) scale(1.1);
+  background: #678b96;
+}
+
+.perfil-item-content {
+  flex-grow: 1;
+  text-align: left;
+}
+
+.perfil-label {
+  display: block;
+  color: #376d7f;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.perfil-value {
+  color: #141404 ;
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.perfil-status {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.status-active {
+  background-color: rgba(46, 204, 113, 0.2);
+  color: #27ae60;
+}
+
+.status-inactive {
+  background-color: rgba(231, 76, 60, 0.2);
+  color: #c0392b;
+}
+
+.perfil-loading,
+.perfil-error {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: calc(100vh - 200px);
+  text-align: center;
+  color: white;
+  gap: 1rem;
+}
+
+.perfil-loading-spinner {
+  display: inline-block;
+  width: 50px;
+  height: 50px;
+  border: 4px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.perfil-error-icon {
+  color: #e74c3c;
+  margin-bottom: 1rem;
+}
+
+/* Estilos para calificación */
+.perfil-rating-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.perfil-rating {
+  color: #f39c12;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+.perfil-rating-count {
+  color: #7f8c8d;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .perfil-card {
+    padding: 1.5rem;
+  }
+  
+  .perfil-avatar {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .perfil-title {
+    font-size: 1.5rem;
+  }
+}

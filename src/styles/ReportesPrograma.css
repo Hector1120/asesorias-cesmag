@@ -1,0 +1,320 @@
+/** Estilos generales **/
+.docente-reportes-programa-container {
+  background: #376d7f8c;
+  border-radius: 16px;
+  padding: 30px;
+  margin: 20px auto;
+  max-width: 900px;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.18);
+  box-sizing: border-box;
+  border-top: 6px solid #cfd8dc;
+  position: relative;
+  z-index: 5;
+  overflow: hidden;
+  color: #ffffff;
+  font-family: "Arial", sans-serif;
+}
+
+.docente-reportes-programa-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+
+/** Título **/
+.docente-reportes-programa-title {
+  /*color: #ffffff;
+  font-size: 2rem;
+  margin: 0 0 15px 0;
+  padding-bottom: 12px;
+  border-bottom: 3px solid #cfd8dc;
+  position: relative;
+  font-weight: bold;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  text-align: center;*/
+  color: #ffffff;
+  font-size: 2rem;
+  margin: 0 0 15px 0;
+  padding-bottom: 12px;
+  border-bottom: 3px solid #cfd8dc;
+  position: relative;
+  font-weight: bold;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.docente-reportes-programa-title::after {
+  /*content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: -3px;
+  width: 80px;
+  height: 3px;
+  background-color: #225167;
+  transition: width 0.3s ease;*/
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 80px;
+  height: 3px;
+  background-color: #225167;
+  transition: width 0.3s ease;
+}
+
+.docente-reportes-programa-title:hover::after {
+  width: 120px;
+}
+
+/** Mensaje de error **/
+.docente-reportes-programa-error {
+  color: #ffffff;
+  background-color: #d81020;
+  border: 2px solid #034081;
+  padding: 16px 24px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 16px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+/** Grid para selects **/
+.docente-reportes-programa-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 30px;
+  margin-top: 30px;
+}
+
+@media (max-width: 768px) {
+  .docente-reportes-programa-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/** Form groups **/
+.docente-reportes-programa-label {
+  display: block;
+  margin-bottom: 10px;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  position: relative;
+}
+
+.docente-reportes-programa-select {
+  width: 100%;
+  padding: 16px 20px;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  font-weight: 500;
+  box-sizing: border-box;
+  color: #376d7f;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23376d7f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 40px;
+}
+
+.docente-reportes-programa-select:focus {
+  border-color: #225167;
+  box-shadow: 0 0 0 4px rgba(34, 81, 103, 0.1), 0 4px 12px rgba(34, 81, 103, 0.15);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.docente-reportes-programa-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: #f5f5f5;
+}
+
+/** Botón **/
+.docente-reportes-programa-button-container {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.docente-reportes-programa-button {
+  background: linear-gradient(135deg, #225167, #678b96);
+  color: white;
+  border: none;
+  padding: 18px 35px;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 25px auto 0;
+  min-width: 220px;
+  letter-spacing: 1px;
+  box-shadow: 0 6px 15px #376d7f;
+  position: relative;
+  overflow: hidden;
+}
+
+.docente-reportes-programa-button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: all 0.5s ease;
+}
+
+.docente-reportes-programa-button-enabled:hover::before {
+  left: 100%;
+}
+
+.docente-reportes-programa-button-enabled:hover {
+  background: linear-gradient(135deg, #678b96, #225167);
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px #ffffff8e;
+}
+
+.docente-reportes-programa-button-enabled:active {
+  transform: translateY(-1px);
+}
+
+.docente-reportes-programa-button-disabled {
+  background: #9ca3af !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+  opacity: 0.6;
+}
+
+.docente-reportes-programa-button-disabled:hover {
+  background: #9ca3af !important;
+  transform: none !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+/** Spinner **/
+.docente-reportes-programa-spinner {
+  width: 20px;
+  height: 20px;
+  animation: spin 1s linear infinite;
+}
+
+.docente-reportes-programa-spinner-circle {
+  opacity: 0.25;
+}
+
+.docente-reportes-programa-spinner-path {
+  opacity: 0.75;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/** Info del reporte **/
+.docente-reportes-programa-info-container {
+  background-color: #678b968e;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 15px;
+  border: none;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.docente-reportes-programa-info-title {
+  font-size: 1.3rem;
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.docente-reportes-programa-info-text {
+  margin: 5px 0;
+  line-height: 1.6;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.docente-reportes-programa-info-list {
+  list-style: none;
+  padding-left: 0;
+  margin-top: 15px;
+}
+
+.docente-reportes-programa-info-list li {
+  margin-bottom: 8px;
+  padding-left: 25px;
+  position: relative;
+  color: #ffffff;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.docente-reportes-programa-info-list li::before {
+  content: "✓";
+  color: #cfd8dc;
+  font-weight: bold;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  background-color: #225167;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+/** Responsive Design **/
+@media (max-width: 768px) {
+  .docente-reportes-programa-container {
+    padding: 20px;
+    margin: 10px;
+  }
+
+  .docente-reportes-programa-title {
+    font-size: 1.8rem;
+  }
+
+  .docente-reportes-programa-button {
+    width: 100%;
+    min-width: auto;
+    padding: 16px 24px;
+  }
+
+  .docente-reportes-programa-select {
+    padding: 14px 16px;
+    font-size: 0.95rem;
+  }
+
+  .docente-reportes-programa-info-container {
+    padding: 15px;
+  }
+}

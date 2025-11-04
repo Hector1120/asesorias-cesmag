@@ -1,0 +1,881 @@
+/* Estilos para el componente VisualizarHorario - Estilo Google Calendar */
+.docente-visualizar-horario-visualizar-horario-container {
+  background: #376d7f8c;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  padding: 24px;
+  height: auto;
+  position: relative;
+  overflow: hidden;
+  /*margin-bottom: 40px;*/
+  color: #ffffff;
+  font-family: "Roboto", Arial, sans-serif;
+}
+
+/* Controles superiores */
+.docente-visualizar-horario-horario-controles {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.docente-visualizar-horario-horario-title {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.docente-visualizar-horario-horario-title h2 {
+  /*color: #034081;
+  font-size: 1.5rem;
+  margin: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+  font-weight: 600;*/
+
+  color: #ffffff;
+  font-size: 2rem;
+  margin: 0 0 15px 0;
+  padding-bottom: 12px;
+  border-bottom: 3px solid #cfd8dc;
+  position: relative;
+  font-weight: bold;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+.docente-visualizar-horario-horario-title h2:hover {
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.docente-visualizar-horario-horario-title h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 80px;
+  height: 3px;
+  background-color: #225167;
+  transition: width 0.3s ease;
+}
+
+.docente-visualizar-horario-horario-title h2:hover::after {
+  width: 120px;
+}
+
+.docente-visualizar-horario-periodo-badge {
+  background: #678b96;
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 16px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  box-shadow: 0 4px 8px #376d7f;
+}
+.docente-visualizar-horario-periodo-dates {
+  font-weight: bold;
+  color: #ffffff;
+  position: relative;
+  padding-bottom: 2px;
+}
+.docente-visualizar-horario-fechas-label {
+  color: #ffffff;
+}
+
+.docente-visualizar-horario-periodo-dates::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background-color: #376d7f;
+  transition: width 0.3s ease;
+}
+
+.docente-visualizar-horario-periodo-dates:hover::after {
+  width: 100%;
+}
+
+.docente-visualizar-horario-horario-navegacion {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.docente-visualizar-horario-nav-button {
+  background: linear-gradient(135deg, #225167, #678b96);
+  /*border: 1px solid #dadce0;*/
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #ffffff;
+  transition: all 0.2s ease;
+  font-weight: 600;
+  height: 36px;
+  box-shadow: 0 6px 15px #ffffff8e;
+}
+
+.docente-visualizar-horario-nav-button:hover {
+  /*background: linear-gradient(145deg, #4361ee, #14213d);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  color: #ffffff;*/
+  background: linear-gradient(135deg, #678b96, #225167);
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px #cfd8dc;
+}
+
+.docente-visualizar-horario-today-button {
+  background: linear-gradient(135deg, #225167, #678b96);
+  color: #ffffff;
+  font-weight: 600;
+  border: none;
+}
+
+.docente-visualizar-horario-today-button:hover {
+  background: linear-gradient(135deg, #678b96, #225167);
+  color: #ffffff;
+}
+
+/* Estilos del calendario */
+.docente-visualizar-horario-calendario-container {
+  border-radius: 8px;
+  overflow: hidden;
+  border: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  height: auto;
+  /*overflow-y: auto;*/
+}
+
+.docente-visualizar-horario-calendario-header {
+  display: flex;
+  background-color: #ffffff;
+  border-bottom: 1px solid #dadce0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.docente-visualizar-horario-calendario-hora-cell {
+  width: 60px;
+  min-width: 60px;
+  padding: 8px 4px;
+  text-align: center;
+  font-weight: 400;
+  color: #225167;
+  border-right: 1px solid #dadce0;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.docente-visualizar-horario-calendario-day-header {
+  flex: 1;
+  text-align: center;
+  padding: 12px 8px;
+  border-right: 1px solid #dadce0;
+  background-color: #ffffff;
+}
+
+.docente-visualizar-horario-day-name {
+  font-weight: 500;
+  color: #225167;
+  font-size: 0.95rem;
+}
+
+.docente-visualizar-horario-day-date {
+  font-size: 1.5rem;
+  color: #225167;
+  font-weight: 400;
+  margin-top: 4px;
+}
+
+.docente-visualizar-horario-calendario-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.docente-visualizar-horario-calendario-row {
+  display: flex;
+  height: 160px;
+  border-bottom: 1px solid #dadce0;
+  background-color: #ffffff;
+}
+
+.docente-visualizar-horario-calendario-cell {
+  flex: 1;
+  position: relative;
+  border-right: 1px solid #dadce0;
+  min-height: 48px;
+  transition: background-color 0.2s;
+}
+
+.docente-visualizar-horario-calendario-cell:hover {
+  background-color: #cfd8dc;
+}
+
+/* Estilos para bloques de horario */
+.docente-visualizar-horario-bloque-horario {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  background-color: #c2e7ff;
+  border-left: 4px solid #ff0000;
+  border-radius: 4px;
+  /*padding: 4px;*/
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.docente-visualizar-horario-bloque-horario:hover {
+  transform: scale(1.01);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  z-index: 5;
+}
+.docente-visualizar-horario-bloque-lugar {
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.docente-visualizar-horario-bloque-content {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.docente-visualizar-horario-bloque-hora {
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.docente-visualizar-horario-bloque-periodo {
+  color: #ffffff;
+  font-size: 0.7rem;
+}
+
+/* Estado de carga y errores */
+.docente-visualizar-horario-loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+}
+
+.docente-visualizar-horario-loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #376d7f;
+  border-radius: 50%;
+  border-top: 3px solid #376d7f;
+  animation: spin 1s linear infinite;
+  margin-bottom: 15px;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.docente-visualizar-horario-error-message,
+.no-horarios-message {
+  text-align: center;
+  padding: 30px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  margin-top: 20px;
+}
+
+.docente-visualizar-horario-error-message p {
+  color: #d93025;
+  margin: 5px 0;
+}
+
+.docente-visualizar-horario-no-horarios-message p {
+  color: #5f6368;
+  margin: 5px 0;
+  text-align: center;
+}
+
+/* Estilos mejorados para el modal de Editar Horario */
+.docente-visualizar-horario-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(32, 33, 36, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  z-index: 1000;
+  backdrop-filter: blur(3px);
+  padding-top: 80px;
+  padding-bottom: 20px;
+  overflow-y: auto;
+}
+
+.docente-visualizar-horario-modal-content {
+  background-color: #376d7f8c;
+  /*padding: 28px;*/
+  padding-top: 10px;
+  padding-left: 20px;
+  padding-right: 20px;
+  padding-bottom: 12px;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  animation: slide-up 0.3s ease;
+  margin-bottom: 20px;
+  overflow-x: hidden;
+}
+
+.docente-visualizar-horario-modal-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.docente-visualizar-horario-modal-content::-webkit-scrollbar-thumb {
+  background: #cfd8dc;
+  border-radius: 3px;
+}
+
+.docente-visualizar-horario-modal-content::-webkit-scrollbar-thumb:hover {
+  background: #cfd8dc;
+}
+
+.docente-visualizar-horario-modal-content h3 {
+  margin-top: 0;
+  padding-bottom: 10px;
+  margin-bottom: 24px;
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 1.4rem;
+  border-bottom: 2px solid #cfd8dc;
+  text-align: center;
+}
+
+.docente-visualizar-horario-body.no-scroll {
+  overflow: hidden;
+}
+
+.docente-visualizar-horario-form-group {
+  margin-bottom: 20px;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.docente-visualizar-horario-form-group:hover {
+  transform: translateX(3px);
+}
+
+.docente-visualizar-horario-form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #ffffff;
+  font-size: 0.95rem;
+  transition: color 0.2s;
+}
+
+.docente-visualizar-horario-form-group:hover label {
+  color: #ffffff;
+}
+
+.docente-visualizar-horario-form-hint {
+  display: block;
+  margin-top: 6px;
+  color: #cfd8dc;
+  font-size: 0.82rem;
+  font-style: italic;
+  padding-left: 2px;
+}
+
+.docente-visualizar-horario-form-group select,
+.docente-visualizar-horario-form-group input {
+  width: 60%;
+  padding: 12px 14px;
+  border: 1.5px solid #dadce0;
+  border-radius: 8px;
+  font-size: 1rem;
+  color: #225167;
+  transition: all 0.3s;
+  background-color: #fff;
+}
+.docente-visualizar-horario-form-group select:hover,
+.docente-visualizar-horario-form-group input:hover {
+  color: #225167;
+}
+/*
+.form-group select,
+.form-group input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid #dadce0;
+  border-radius: 8px;
+  font-size: 1rem;
+  color: #3c4043;
+  transition: all 0.3s;
+}*/
+
+.docente-visualizar-horario-form-group select:focus,
+.docente-visualizar-horario-form-group input:focus {
+  border-color: #225167;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+  transform: translateY(-2px);
+}
+
+.docente-visualizar-horario-form-group input:hover:not(:disabled),
+.docente-visualizar-horario-form-group select:hover:not(:disabled) {
+  border-color: #cfd8dc;
+  box-shadow: 0 0 0 3px #ffffff8e;
+}
+
+.docente-visualizar-horario-readonly-field {
+  background-color: #f8f9fa !important;
+  border-left: 4px solid #dadce0 !important;
+  font-style: italic;
+  color: #5f6368 !important;
+}
+
+.docente-visualizar-horario-form-group select:disabled,
+.docente-visualizar-horario-form-group input:disabled {
+  background-color: #f1f3f4;
+  color: #80868b;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.docente-visualizar-horario-form-group input[type="date"],
+.docente-visualizar-horario-form-group input[type="time"] {
+  font-family: "Roboto", Arial, sans-serif;
+  cursor: pointer;
+  position: relative;
+  padding-right: 30px;
+}
+
+.docente-visualizar-horario-form-group
+  input[type="date"]::-webkit-calendar-picker-indicator,
+.docente-visualizar-horario-form-group
+  input[type="time"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  filter: invert(60%) sepia(9%) saturate(200%) hue-rotate(179deg)
+    brightness(96%) contrast(94%);
+}
+
+.docente-visualizar-horario-form-group
+  input[type="date"]:hover::-webkit-calendar-picker-indicator,
+.docente-visualizar-horario-form-group
+  input[type="time"]:hover::-webkit-calendar-picker-indicator {
+  filter: invert(36%) sepia(80%) saturate(1836%) hue-rotate(199deg)
+    brightness(96%) contrast(90%);
+}
+
+/* Botones de acción */
+.docente-visualizar-horario-form-actions {
+  margin-top: 32px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.docente-visualizar-horario-btn-primary,
+.docente-visualizar-horario-btn-danger,
+.docente-visualizar-horario-btn-secondary {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s;
+  font-size: 0.95rem;
+  min-width: 130px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.docente-visualizar-horario-btn-primary {
+  background: linear-gradient(135deg, #225167, #678b96);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.docente-visualizar-horario-btn-primary:hover {
+  background: linear-gradient(135deg, #678b96, #225167);
+  box-shadow: 0 4px 8px #ffffff8e;
+  transform: translateY(-2px);
+  font-weight: 600;
+}
+
+.docente-visualizar-horario-btn-danger {
+  background: rgba(216, 16, 32, 0.8);
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.docente-visualizar-horario-btn-danger:hover {
+  background: rgba(165, 14, 24, 0.9);
+  transform: scale(1.05);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.docente-visualizar-horario-btn-secondary {
+  background: linear-gradient(135deg, #225167, #678b96);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.docente-visualizar-horario-btn-secondary:hover {
+  background: linear-gradient(135deg, #678b96, #225167);
+  box-shadow: 0 4px 8px #ffffff8e;
+  transform: translateY(-2px);
+  font-weight: 600;
+}
+
+/* Mensaje de no permisos */
+.docente-visualizar-horario-permiso-mensaje {
+  background-color: rgba(216, 16, 32, 0.8);
+  color: #ffffff;
+  border-left: 5px solid #fc0404;
+  padding: 16px;
+  border-radius: 8px;
+  margin-top: 24px;
+  font-size: 0.95rem;
+  text-align: center;
+  width: 92%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(251, 188, 4, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(251, 188, 4, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(251, 188, 4, 0);
+  }
+}
+
+/* Animación de entrada desde abajo */
+@keyframes slide-up {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Animación de salida hacia arriba */
+.docente-visualizar-horario-modal-closing {
+  animation: slide-out 0.3s ease forwards;
+}
+
+@keyframes slide-out {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+}
+
+/* Para asegurarnos que la barra de navegación tenga mayor z-index */
+header,
+nav,
+.navbar,
+.header,
+.nav-bar {
+  z-index: 1001; /* Mayor que el del modal */
+  position: relative; /* Asegurar que el z-index se aplique */
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .horario-controles {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .docente-visualizar-horario-calendario-container {
+    height: 500px;
+  }
+
+  .docente-visualizar-horario-calendario-hora-cell {
+    width: 50px;
+    min-width: 50px;
+    font-size: 0.75rem;
+  }
+
+  .docente-visualizar-horario-day-name {
+    font-size: 0.85rem;
+  }
+
+  .docente-visualizar-horario-day-date {
+    font-size: 1.2rem;
+  }
+
+  .docente-visualizar-horario-bloque-content {
+    font-size: 0.75rem;
+  }
+
+  .docente-visualizar-horario-modal-content {
+    width: 90%;
+    padding: 20px;
+    max-width: none;
+  }
+
+  .docente-visualizar-horario-form-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .docente-visualizar-horario-btn-primary,
+  .docente-visualizar-horario-btn-danger,
+  .docente-visualizar-horario-btn-secondary {
+    width: 100%;
+    padding: 14px;
+  }
+
+  .docente-visualizar-horario-modal-content h3 {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .docente-visualizar-horario-horario-navegacion {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .docente-visualizar-horario-nav-button {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+
+  .docente-visualizar-horario-calendario-hora-cell {
+    width: 40px;
+    min-width: 40px;
+  }
+
+  .docente-visualizar-horario-calendario-row {
+    height: 40px;
+    min-height: 40px;
+  }
+
+  .docente-visualizar-horario-calendario-cell {
+    min-height: 40px;
+  }
+
+  .docente-visualizar-horario-modal-overlay {
+    padding-top: 40px;
+  }
+
+  .docente-visualizar-horario-modal-content {
+    width: 95%;
+    padding: 16px;
+    border-radius: 10px;
+  }
+
+  .docente-visualizar-horario-form-group input {
+    padding: 10px 12px;
+  }
+
+  .docente-visualizar-horario-permiso-mensaje {
+    padding: 12px;
+    font-size: 0.85rem;
+  }
+
+  .docente-visualizar-horario-btn-primary,
+  .docente-visualizar-horario-btn-danger,
+  .docente-visualizar-horario-btn-secondary {
+    width: 100%;
+  }
+}
+/* Estilos para el header del bloque con badge */
+.docente-visualizar-horario-bloque-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  position: relative;
+  margin-bottom: 4px;
+}
+
+/* Estilo para el badge "+" */
+.docente-visualizar-horario-bloque-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  background: linear-gradient(135deg, #225167, #678b96);
+  color: #ffffff;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+  box-shadow: 0 2px 8px #376d7f;
+  border: 2px solid #ffffff;
+  z-index: 10;
+  animation: pulse-badge 2s infinite;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.docente-visualizar-horario-bloque-badge:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px #376d7f;
+  background: linear-gradient(135deg, #678b96, #225167);
+}
+
+/* Animación sutil para el badge */
+@keyframes pulse-badge {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 2px 8px #ffffff8e;
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 3px 12px #ffffff70;
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 2px 8px #ffffff60;
+  }
+}
+
+/* Ajuste del contenido de horas para dar espacio al badge */
+.docente-visualizar-horario-bloque-hora {
+  flex: 1;
+  padding-right: 25px; /* Espacio para el badge */
+}
+
+/* Estilos para bloques regulares */
+.bloque-regular {
+  border-left: 4px solid #225167 !important;
+  background: linear-gradient(135deg, #cfd8dc, #ffffff8e) !important;
+  /*position: relative;*/
+}
+
+.bloque-regular::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(135deg, #cfd8dc, #225167);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: bold;
+  box-shadow: 0 2px 6px rgba(3, 64, 129, 0.3);
+  border: 2px solid #ffffff;
+  z-index: 9;
+  opacity: 0.8;
+}
+
+.bloque-regular::after {
+  content: "📚";
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 8px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.bloque-regular:hover::before {
+  box-shadow: 0 3px 10px #225167;
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+.bloque-regular .docente-visualizar-horario-bloque-hora {
+  color: #225167 !important;
+  font-weight: 600;
+}
+
+.bloque-regular .docente-visualizar-horario-bloque-periodo {
+  color: #225167 !important;
+  font-weight: 500;
+}
+
+.bloque-regular .docente-visualizar-horario-bloque-lugar {
+  color: #225167 !important;
+  font-weight: 700;
+}
+
+/* Estilo adicional para bloques adicionales */
+.bloque-adicional {
+  border-left: 4px solid #140c0b !important;
+  background: linear-gradient(135deg, #225167, #678b96) !important;
+}
+
+.bloque-adicional .docente-visualizar-horario-bloque-hora {
+  color: #ffffff !important;
+}
+
+.bloque-adicional .docente-visualizar-horario-bloque-periodo {
+  color: #ffffff !important;
+}
+
+.bloque-adicional .docente-visualizar-horario-bloque-lugar {
+  color: #ffffff !important;
+}
+
+/* Estilo para el motivo en bloques adicionales */
+.docente-visualizar-horario-bloque-motivo {
+  color: #ffffff !important;
+  font-size: 0.7rem;
+  font-style: italic;
+  margin-top: 2px;
+}
