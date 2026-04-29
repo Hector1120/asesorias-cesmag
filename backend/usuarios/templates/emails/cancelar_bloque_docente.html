@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cancelación de Asesoría Programada</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Helvetica, Arial, sans-serif; background: #f0f4f8; padding: 32px 16px; color: #1a2332; }
+    .wrapper { max-width: 600px; margin: 0 auto; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; }
+    .stripe { height: 5px; background: linear-gradient(90deg, #dc2626, #ef4444, #f87171); }
+    .header { background: linear-gradient(135deg, #0f2444 0%, #1e3a5f 60%, #1e4d8c 100%); padding: 24px 36px; display: flex; align-items: center; justify-content: space-between; }
+    .header .logos { display: flex; align-items: center; gap: 14px; }
+    .header .logos img { height: 46px; width: auto; object-fit: contain; }
+    .header .title { text-align: right; margin-left: auto; }
+    .header .title h1 { color: #fff; font-size: 0.95rem; font-weight: 700; white-space: nowrap; }
+    .header .title p { color: rgba(255,255,255,0.6); font-size: 0.75rem; margin-top: 3px; white-space: nowrap; }
+    .body { padding: 32px 36px 28px; }
+    .greeting { font-size: 1.05rem; font-weight: 700; color: #0f2444; margin-bottom: 12px; }
+    .text { font-size: 0.875rem; color: #374151; line-height: 1.7; margin-bottom: 20px; }
+    /* Banner cancelación */
+    .cancel-banner { background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #dc2626; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .cancel-banner .icon { font-size: 1.3rem; flex-shrink: 0; }
+    .cancel-banner p { font-size: 0.875rem; font-weight: 600; color: #991b1b; }
+    /* Info card */
+    .info-card { background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #dc2626; border-radius: 8px; padding: 18px 22px; margin: 20px 0; }
+    .info-card h4 { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px; color: #6b7280; margin-bottom: 14px; }
+    .info-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 9px; font-size: 0.85rem; }
+    .info-row:last-child { margin-bottom: 0; }
+    .info-label { color: #6b7280; min-width: 140px; flex-shrink: 0; }
+    .info-value { color: #111827; font-weight: 600; }
+    .info-value.strikethrough { text-decoration: line-through; color: #9ca3af; }
+    /* Motivo box */
+    .motivo-box { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 14px 16px; margin: 20px 0; }
+    .motivo-box .motivo-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px; color: #dc2626; margin-bottom: 8px; }
+    .motivo-box .motivo-principal { font-size: 0.9rem; font-weight: 700; color: #991b1b; margin-bottom: 6px; }
+    .motivo-box .motivo-detalle { font-size: 0.85rem; color: #374151; line-height: 1.6; padding-left: 12px; border-left: 3px solid #fca5a5; }
+    /* Bloques */
+    .bloques-header { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px; color: #6b7280; margin: 20px 0 10px; }
+    .bloque-row { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 12px 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .bloque-row:last-child { margin-bottom: 0; }
+    .bloque-num { background: #dc2626; color: #fff; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; flex-shrink: 0; }
+    .bloque-detail { font-size: 0.82rem; color: #374151; }
+    .bloque-detail strong { color: #991b1b; text-decoration: line-through; }
+    /* CTA */
+    .cta-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px 18px; margin: 20px 0; display: flex; align-items: center; gap: 12px; }
+    .cta-box .icon { font-size: 1.3rem; flex-shrink: 0; }
+    .cta-box p { font-size: 0.85rem; color: #1e3a8a; line-height: 1.5; }
+    .cta-wrap { text-align: center; margin: 24px 0 8px; }
+    .cta-btn { display: inline-block; background: linear-gradient(135deg, #1d4ed8, #3b82f6); color: #fff !important; text-decoration: none; font-size: 0.875rem; font-weight: 700; padding: 13px 36px; border-radius: 8px; letter-spacing: 0.3px; box-shadow: 0 4px 14px rgba(29,78,216,0.35); }
+    hr { border: none; border-top: 1px solid #e5e7eb; margin: 24px 0; }
+    .footer { background: #f8fafc; border-top: 1px solid #e5e7eb; padding: 18px 36px; text-align: center; }
+    .footer .brand { display: block; font-size: 0.8rem; font-weight: 700; color: #6b7280; margin-bottom: 4px; }
+    .footer p { font-size: 0.72rem; color: #9ca3af; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="stripe"></div>
+    <div class="header">
+      <div class="logos">
+        <img src="cid:logo_cesmag" alt="Universidad CESMAG"/>
+        <img src="cid:logo_app" alt="Academic Advising"/>
+      </div>
+      <div class="title">
+        <h1>Sistema de Asesorías</h1>
+        <p>Universidad CESMAG</p>
+      </div>
+    </div>
+    <div class="body">
+      <p class="greeting">Hola, {{ nombre_estudiante }} 👋</p>
+
+      <div class="cancel-banner">
+        <span class="icon">❌</span>
+        <p>Tu docente ha cancelado una asesoría programada contigo.</p>
+      </div>
+
+      <p class="text">
+        Lamentamos informarte que tu asesoría programada con
+        <strong>{{ nombre_docente }}</strong> ha sido
+        <strong>cancelada</strong>. A continuación encontrarás los detalles.
+      </p>
+
+      <div class="info-card">
+        <h4>Detalle de la asesoría cancelada</h4>
+        <div class="info-row">
+          <span class="info-label">Docente:</span>
+          <span class="info-value strikethrough">{{ nombre_docente }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Asignatura:</span>
+          <span class="info-value strikethrough">{{ asignatura }}</span>
+        </div>
+      </div>
+
+      <!-- Motivo de cancelación -->
+      <div class="motivo-box">
+        <div class="motivo-label">⚠️ Motivo de cancelación</div>
+        <div class="motivo-principal">{{ motivo }}</div>
+        {% if descripcion %}
+        <div class="motivo-detalle">{{ descripcion }}</div>
+        {% endif %}
+      </div>
+
+      <!-- Bloques cancelados -->
+      <p class="bloques-header">Bloques horarios cancelados ({{ bloques|length }})</p>
+      {% for bloque in bloques %}
+      <div class="bloque-row">
+        <span class="bloque-num">Bloque {{ forloop.counter }}</span>
+        <span class="bloque-detail">
+          <strong>{{ bloque.fecha }}</strong> &nbsp;|&nbsp;
+          {{ bloque.hora_inicio }} – {{ bloque.hora_fin }} &nbsp;|&nbsp;
+          📍 {{ bloque.lugar }}
+        </span>
+      </div>
+      {% endfor %}
+
+      <!-- Invitación a reagendar -->
+      <div class="cta-box" style="margin-top:20px;">
+        <span class="icon">📅</span>
+        <p>
+          Te invitamos a ingresar al sistema y <strong>agendar una nueva asesoría</strong>
+          cuando el docente tenga disponibilidad.
+        </p>
+      </div>
+
+      <div class="cta-wrap">
+        <a href="https://app.academicadvising.online" class="cta-btn">Ir al sistema</a>
+      </div>
+
+      <hr/>
+      <p class="text" style="text-align:center; font-size:0.8rem; color:#6b7280;">
+        Este correo es una notificación automática del sistema.
+      </p>
+    </div>
+    <div class="footer">
+      <span class="brand">Academic Advising — Universidad CESMAG</span>
+      <p>Este es un correo automático, por favor no respondas directamente.</p>
+    </div>
+  </div>
+</body>
+</html>

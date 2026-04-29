@@ -48,17 +48,31 @@ const Login = () => {
   }, [autenticado, usuario, cargando, navigate]);
 
   const handleLogin = async () => {
-    setError(""); // Limpiar mensajes previos
-    
+    setError("");
+
+    // Validaciones campos vacíos
+    if (!correo.trim() && !contraseña.trim()) {
+      setError("No se ha ingresado el correo ni la contraseña");
+      return;
+    }
+    if (!correo.trim()) {
+      setError("No se ha ingresado el correo");
+      return;
+    }
+    if (!contraseña.trim()) {
+      setError("No se ha ingresado la contraseña");
+      return;
+    }
+
     const resultado = await login(correo, contraseña);
-    
+
     if (resultado.success) {
       if (resultado.rol === "Estudiante") {
         navigate("/estudiantes");
       } else if (resultado.rol === "Docente") {
         navigate("/docentes");
       } else if (resultado.rol === "Administrador") {
-        navigate("/administracion"); 
+        navigate("/administracion");
       } else if (resultado.rol === "Director") {
         // Redirección según el subtipo de director
         const subtipo = resultado.subtipo_director;
@@ -86,7 +100,7 @@ const Login = () => {
 
   // Manejar el evento KeyPress (Enter)
   const handleKeyPress = (e) => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       handleLogin();
     }
   };

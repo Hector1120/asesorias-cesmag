@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import "../styles/PageEstudiante.css";
 import "../styles/PageDirector.css";
 import logoImage from "../assets/logo_cesmag.png";
 import centreLogo from "../assets/logo2.png";
@@ -13,6 +14,9 @@ import {
   Eye,
   EyeOff,
   LogOut,
+  CalendarPlus,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 import Perfil from "./Perfil";
 import CambiarClave from "./CambiarClave";
@@ -57,11 +61,63 @@ const Director = ({
   const [archivoExcel, setArchivoExcel] = useState(null);
   const [importandoEstudiantes, setImportandoEstudiantes] = useState(false);
   const [resultadoImportacion, setResultadoImportacion] = useState(null);
+  const [hayPeriodoActivo, setHayPeriodoActivo] = useState(true);
+  const [mensajePeriodo, setMensajePeriodo] = useState("");
+  const [creandoEstudiante, setCreandoEstudiante] = useState(false);
+  const [creandoDocente, setCreandoDocente] = useState(false);
+  const [editandoEstudiante, setEditandoEstudiante] = useState(false);
+  const [editandoDocente, setEditandoDocente] = useState(false);
+  const [creandoArea, setCreandoArea] = useState(false);
+  const [creandoAsignatura, setCreandoAsignatura] = useState(false);
+  const [editandoArea, setEditandoArea] = useState(false);
+  const [editandoAsignatura, setEditandoAsignatura] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
+  const [navOverflows, setNavOverflows] = useState(false);
+
+  const navbarRef = useRef(null);
+  const navOptionsRef = useRef(null);
+  const navOptionsNaturalWidth = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!navOptionsRef.current || !navbarRef.current) return;
+
+    // Mide el ancho natural de las opciones mientras son visibles (primer render)
+    navOptionsNaturalWidth.current = navOptionsRef.current.scrollWidth;
+
+    const checkOverflow = () => {
+      if (!navbarRef.current || navOptionsNaturalWidth.current === null) return;
+      const navbarEl = navbarRef.current;
+      const navLeftEl = navbarEl.querySelector(".estudiante-nav-left");
+      const userActionsEl = navbarEl.querySelector(
+        ".estudiante-user-actions-only",
+      );
+      const navbarWidth = navbarEl.clientWidth;
+      const navLeftWidth = navLeftEl ? navLeftEl.offsetWidth : 0;
+      const userActionsWidth = userActionsEl ? userActionsEl.offsetWidth : 0;
+      // Espacio reservado para el botón hamburguesa (40px) + gaps + padding derecho (~32px)
+      const reservedSpace = 72;
+      const available =
+        navbarWidth - navLeftWidth - userActionsWidth - reservedSpace;
+      setNavOverflows(navOptionsNaturalWidth.current > available);
+    };
+
+    checkOverflow();
+
+    const observer = new ResizeObserver(checkOverflow);
+    observer.observe(navbarRef.current);
+    return () => observer.disconnect();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const [mostrarResultadoImportacion, setMostrarResultadoImportacion] =
     useState(false);
   const [filtrosAreas, setFiltrosAreas] = useState({
     nombre: "",
   });
+
+  // NUEVO ESTADO: Para verificar si el director pertenece al periodo activo
+  const [directorEnPeriodoActivo, setDirectorEnPeriodoActivo] = useState(true);
+  const [mensajePeriodoDirector, setMensajePeriodoDirector] = useState("");
+  const [showPeriodoModal, setShowPeriodoModal] = useState(false);
 
   const [filtrosAsignaturas, setFiltrosAsignaturas] = useState({
     nombre: "",
@@ -112,6 +168,104 @@ const Director = ({
     grupo: "", // Default value
   });
 
+  // ── Estados de búsqueda (solo texto, sin cálculos aquí) ──────────────────────
+  const [busquedaEstudianteNuevo, setBusquedaEstudianteNuevo] = useState("");
+  const [busquedaEstudianteEdicion, setBusquedaEstudianteEdicion] =
+    useState("");
+
+  // ── Listas auxiliares para los selectores del formulario de grupos ────────────
+  const [listaAsignaturasInvestigacion, setListaAsignaturasInvestigacion] =
+    useState([]);
+  const [listaDocentesGrupo, setListaDocentesGrupo] = useState([]);
+  const [listaEstudiantesGrupo, setListaEstudiantesGrupo] = useState([]);
+
+  // ── Cálculos derivados: DEBEN ir DESPUÉS de que listaEstudiantesGrupo exista ──
+  const estudiantesFiltradosNuevo = busquedaEstudianteNuevo.trim()
+    ? listaEstudiantesGrupo.filter((est) => {
+        const q = busquedaEstudianteNuevo.toLowerCase();
+        return (
+          est.nombre_usuario?.toLowerCase().includes(q) ||
+          est.correo?.toLowerCase().includes(q)
+        );
+      })
+    : [];
+
+  const estudiantesFiltradosEdicion = busquedaEstudianteEdicion.trim()
+    ? listaEstudiantesGrupo.filter((est) => {
+        const q = busquedaEstudianteEdicion.toLowerCase();
+        return (
+          est.nombre_usuario?.toLowerCase().includes(q) ||
+          est.correo?.toLowerCase().includes(q)
+        );
+      })
+    : [];
+
+  const [modoGestionGrupos, setModoGestionGrupos] = useState("");
+  const [listaGrupos, setListaGrupos] = useState([]);
+  const [listaGruposFiltrada, setListaGruposFiltrada] = useState([]);
+  const [grupoEdicion, setGrupoEdicion] = useState(null);
+  const [grupoEdicionEstadoOriginal, setGrupoEdicionEstadoOriginal] =
+    useState(null);
+  const [creandoGrupo, setCreandoGrupo] = useState(false);
+  const [editandoGrupo, setEditandoGrupo] = useState(false);
+  const [filtrosGrupos, setFiltrosGrupos] = useState({
+    nombre_proyecto: "",
+    asignatura: "",
+    estado: "",
+  });
+  const [nuevoGrupo, setNuevoGrupo] = useState({
+    nombre_proyecto: "",
+    asignatura_id: "",
+    docente_id: "",
+    estudiantes_ids: [],
+    estado: "Activo",
+  });
+
+  const [grupoAClonar, setGrupoAClonar] = useState(null);
+  const [clonandoGrupo, setClonandoGrupo] = useState(false);
+  const [datosClonacion, setDatosClonacion] = useState({
+    nombre_proyecto: "",
+    docente_id: "",
+    estudiantes_ids: [],
+  });
+  // Redirigir al subdirectorio correcto si el usuario tiene un subtipo asignado
+  // y está en la ruta genérica /directores (navbarOptions vacío)
+  useEffect(() => {
+    if (navbarOptions.length > 0 || !usuario?.subtipo_director) return;
+    const subtipo = usuario.subtipo_director;
+    if (subtipo === "Director de Ing.Sistemas") {
+      navigate("/directores/ing-sistemas", { replace: true });
+    } else if (subtipo === "Director de Ing.Electrónica") {
+      navigate("/directores/ing-electronica", { replace: true });
+    } else if (subtipo === "Director de Humanidades") {
+      navigate("/directores/humanidades", { replace: true });
+    } else if (subtipo === "Director de Ciencias Básicas") {
+      navigate("/directores/ciencias-basicas", { replace: true });
+    } else if (subtipo === "Director de Idiomas") {
+      navigate("/directores/idiomas", { replace: true });
+    }
+  }, [usuario?.subtipo_director, navbarOptions.length, navigate]);
+
+  useEffect(() => {
+    if (mensajeUsuario) {
+      const timer = setTimeout(() => {
+        setMensajeUsuario("");
+      }, 3000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [mensajeUsuario]);
+
+  useEffect(() => {
+    if (mensajeHorarios) {
+      const timer = setTimeout(() => {
+        setMensajeHorarios("");
+      }, 3000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [mensajeHorarios]);
+
   // Si no se proporcionan opciones específicas, usar estas opciones predeterminadas
   const defaultOptions = [
     { id: "gestion-usuarios", label: "Gestión de Usuarios" },
@@ -122,23 +276,89 @@ const Director = ({
   // Usar opciones proporcionadas o las predeterminadas
   const options = navbarOptions.length > 0 ? navbarOptions : defaultOptions;
 
+  // MODIFICAR el useEffect existente para verificar también la pertenencia del director
   useEffect(() => {
-    const eliminarHorariosPasados = async () => {
+    const verificarPeriodoActivoYDirector = async () => {
       try {
-        await fetch("http://localhost:8000/limpiar-horarios/", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
+        // Primero verificamos si existe periodo activo
+        const responsePeriodo = await fetch(
+          "https://api.academicadvising.online/periodo-vigente/",
+          {
+            method: "GET",
+            credentials: "include",
           },
-          credentials: "include",
-        });
+        );
+
+        if (!responsePeriodo.ok) {
+          setHayPeriodoActivo(false);
+          setDirectorEnPeriodoActivo(false);
+          setMensajePeriodoDirector(
+            "No hay un período académico activo. La gestión académica se encuentra deshabilitada. Solo es posible consultar reportes.",
+          );
+          return;
+        }
+
+        const periodoData = await responsePeriodo.json();
+        setHayPeriodoActivo(true);
+
+        // Verificamos si el director pertenece al periodo activo
+        try {
+          // Intentamos obtener los horarios de docentes (esto requiere que el director esté en el periodo)
+          const responseHorarios = await fetch(
+            "https://api.academicadvising.online/obtener-horarios-docentes/",
+            {
+              method: "GET",
+              credentials: "include",
+            },
+          );
+
+          if (responseHorarios.ok) {
+            setDirectorEnPeriodoActivo(true);
+            setMensajePeriodoDirector("");
+          } else {
+            const errorData = await responseHorarios.json();
+            if (
+              responseHorarios.status === 400 &&
+              errorData.mensaje?.includes(
+                "No está registrado como Director en el periodo activo",
+              )
+            ) {
+              setDirectorEnPeriodoActivo(false);
+              setMensajePeriodoDirector(
+                "No hay un período académico activo. La gestión académica se encuentra deshabilitada. Solo es posible consultar reportes.",
+              );
+            } else {
+              // Otro tipo de error, asumimos que sí está
+              setDirectorEnPeriodoActivo(true);
+              setMensajePeriodoDirector("");
+            }
+          }
+        } catch (error) {
+          console.error("Error al verificar pertenencia del director:", error);
+          // Por defecto, asumimos que no está para ser conservadores
+          setDirectorEnPeriodoActivo(false);
+          setMensajePeriodoDirector(
+            "No hay un período académico activo. La gestión académica se encuentra deshabilitada. Solo es posible consultar reportes.",
+          );
+        }
       } catch (error) {
-        console.error("Error al eliminar horarios pasados:", error);
+        console.error("Error al verificar periodo activo:", error);
+        setHayPeriodoActivo(false);
+        setDirectorEnPeriodoActivo(false);
+        setMensajePeriodoDirector(
+          "No hay un período académico activo. La gestión académica se encuentra deshabilitada. Solo es posible consultar reportes.",
+        );
       }
     };
 
-    eliminarHorariosPasados();
+    verificarPeriodoActivoYDirector();
   }, []);
+
+  useEffect(() => {
+    if (!directorEnPeriodoActivo) {
+      setShowPeriodoModal(true);
+    }
+  }, [directorEnPeriodoActivo]);
 
   const handleLogout = async () => {
     await logout();
@@ -162,7 +382,27 @@ const Director = ({
     });
   };
 
+  // FUNCIÓN AUXILIAR: Para verificar si un botón debe estar habilitado
+  const botonHabilitado = (seccionId) => {
+    // El botón de reportes siempre está habilitado
+    if (seccionId === "reportes-programa" || seccionId === "reportes") {
+      return true;
+    }
+    // Los demás botones solo están habilitados si el director pertenece al periodo activo
+    return directorEnPeriodoActivo;
+  };
+
+  // MODIFICAR la función handleSectionClick para prevenir clics en secciones no permitidas
   const handleSectionClick = (section) => {
+    // Si la sección no es de reportes y el director no está en periodo activo, no hacer nada
+    if (
+      section !== "reportes-programa" &&
+      section !== "reportes" &&
+      !directorEnPeriodoActivo
+    ) {
+      return;
+    }
+
     setModoGestionEstudiantes("");
     setModoGestionDocentes("");
     setModoGestionAsignaturas("");
@@ -174,6 +414,7 @@ const Director = ({
 
   const toggleUserMenu = (e) => {
     e.stopPropagation(); // Evita que el click cierre el menú inmediatamente
+    setShowMobileMenu(false);
     setShowUserMenu(!showUserMenu);
   };
 
@@ -215,12 +456,9 @@ const Director = ({
         setMensajeUsuario("");
       } else {
         setMensajeUsuario(
-          "Por favor seleccione un archivo Excel (.xlsx o .xls)"
+          "Por favor seleccione un archivo Excel (.xlsx o .xls)",
         );
         setArchivoExcel(null);
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       }
     }
   };
@@ -230,9 +468,6 @@ const Director = ({
 
     if (!archivoExcel) {
       setMensajeUsuario("Por favor seleccione un archivo Excel");
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
       return;
     }
 
@@ -244,12 +479,12 @@ const Director = ({
 
     try {
       const response = await fetch(
-        "http://localhost:8000/importar-estudiantes-excel/",
+        "https://api.academicadvising.online/importar-estudiantes-excel/",
         {
           method: "POST",
           credentials: "include",
           body: formData,
-        }
+        },
       );
 
       const data = await response.json();
@@ -275,20 +510,17 @@ const Director = ({
       console.error("Error:", error);
     } finally {
       setImportandoEstudiantes(false);
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 5000);
     }
   };
 
   const handleObtenerFormatoExcel = async () => {
     try {
       const response = await fetch(
-        "http://localhost:8000/obtener-plantilla-estudiantes/",
+        "https://api.academicadvising.online/obtener-plantilla-estudiantes/",
         {
           method: "GET",
           credentials: "include",
-        }
+        },
       );
 
       const data = await response.json();
@@ -316,16 +548,10 @@ Notas importantes:
         alert(formatoInfo);
       } else {
         setMensajeUsuario("Error al obtener información del formato");
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       }
     } catch (error) {
       setMensajeUsuario("Error de conexión");
       console.error("Error:", error);
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
     }
   };
 
@@ -394,7 +620,7 @@ Notas importantes:
                           : "✗ Error en correo"}
                       </span>
                     </div>
-                  )
+                  ),
                 )}
               </div>
             </div>
@@ -428,22 +654,30 @@ Notas importantes:
 
   const handleCrearEstudiante = async (e) => {
     e.preventDefault();
+    if (creandoEstudiante) {
+      return;
+    }
+
+    setCreandoEstudiante(true);
     setMensajeUsuario("");
     try {
-      const response = await fetch("http://localhost:8000/crear-estudiante/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        "https://api.academicadvising.online/crear-estudiante/",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify(nuevoUsuario),
         },
-        credentials: "include",
-        body: JSON.stringify(nuevoUsuario),
-      });
+      );
 
       const data = await response.json();
 
       if (response.ok) {
         setMensajeUsuario(
-          `Estudiante creado exitosamente. Contraseña enviada a ${nuevoUsuario.correo}`
+          `Estudiante creado exitosamente. Contraseña enviada a ${nuevoUsuario.correo}`,
         );
         setNuevoUsuario({
           correo: "",
@@ -453,7 +687,7 @@ Notas importantes:
           grupo: "",
         });
         // Actualizar la lista de usuarios en segundo plano, pero NO cambiar el modo
-        fetch("http://localhost:8000/listar-estudiantes/", {
+        fetch("https://api.academicadvising.online/listar-estudiantes/", {
           method: "GET",
           credentials: "include",
         })
@@ -465,22 +699,14 @@ Notas importantes:
             }
           })
           .catch((error) => console.error("Error actualizando lista:", error));
-
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       } else {
         setMensajeUsuario(data.mensaje || "Error al crear usuario");
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       }
     } catch (error) {
       setMensajeUsuario("Error de conexión");
       console.error("Error:", error);
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
+    } finally {
+      setCreandoEstudiante(false);
     }
   };
 
@@ -493,9 +719,17 @@ Notas importantes:
   const handleSubmitEdicion = async (e) => {
     e.preventDefault();
 
+    // PREVENIR MÚLTIPLES PETICIONES
+    if (editandoEstudiante) {
+      return;
+    }
+
+    setEditandoEstudiante(true);
+    setMensajeUsuario("");
+
     try {
       const response = await fetch(
-        `http://localhost:8000/detalle-estudiante/${estudianteEdicion.id}/`,
+        `https://api.academicadvising.online/detalle-estudiante/${estudianteEdicion.id}/`,
         {
           method: "PUT",
           headers: {
@@ -510,7 +744,7 @@ Notas importantes:
             semestre: estudianteEdicion.semestre,
             grupo: estudianteEdicion.grupo,
           }),
-        }
+        },
       );
 
       const data = await response.json();
@@ -523,27 +757,22 @@ Notas importantes:
       } else {
         setMensajeUsuario(data.mensaje || "Error al actualizar usuario");
       }
-
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
     } catch (error) {
       setMensajeUsuario("Error de conexión");
       console.error("Error:", error);
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
+    } finally {
+      setEditandoEstudiante(false);
     }
   };
 
   const handleListarEstudiantes = async () => {
     try {
       const response = await fetch(
-        "http://localhost:8000/listar-estudiantes/",
+        "https://api.academicadvising.online/listar-estudiantes/",
         {
           method: "GET",
           credentials: "include",
-        }
+        },
       );
 
       const data = await response.json();
@@ -554,16 +783,10 @@ Notas importantes:
         setModoGestionEstudiantes("listar");
       } else {
         setMensajeUsuario("Error al obtener la lista de estudiantes");
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       }
     } catch (error) {
       setMensajeUsuario("Error de conexión");
       console.error("Error:", error);
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
     }
   };
 
@@ -573,7 +796,7 @@ Notas importantes:
     // Filtrar por correo
     if (filtros.correo) {
       usuariosFiltrados = usuariosFiltrados.filter((usuario) =>
-        usuario.correo.toLowerCase().includes(filtros.correo.toLowerCase())
+        usuario.correo.toLowerCase().includes(filtros.correo.toLowerCase()),
       );
     }
     // Filtrar por nombre
@@ -581,21 +804,21 @@ Notas importantes:
       usuariosFiltrados = usuariosFiltrados.filter((usuario) =>
         usuario.nombre_usuario
           .toLowerCase()
-          .includes(filtros.nombre_usuario.toLowerCase())
+          .includes(filtros.nombre_usuario.toLowerCase()),
       );
     }
 
     // Filtrar por semestre
     if (filtros.semestre) {
       usuariosFiltrados = usuariosFiltrados.filter(
-        (usuario) => usuario.semestre === filtros.semestre
+        (usuario) => usuario.semestre === filtros.semestre,
       );
     }
 
     // Filtrar por grupo
     if (filtros.grupo) {
       usuariosFiltrados = usuariosFiltrados.filter(
-        (usuario) => usuario.grupo === filtros.grupo
+        (usuario) => usuario.grupo === filtros.grupo,
       );
     }
 
@@ -609,61 +832,74 @@ Notas importantes:
       [name]: value,
     });
   };
-  const handleEliminarEstudiante = async (usuario) => {
+  const handleEliminarEstudiante = async (usuarioAEliminar) => {
     const confirmacion = window.confirm(
-      `¿Estás seguro de eliminar el usuario ${usuario.correo}?`
+      `¿Estás seguro de desactivar al estudiante ${usuarioAEliminar.correo}?\n\nEl estudiante quedará inactivo pero se conservará su historial.`,
     );
 
     if (confirmacion) {
       try {
         const response = await fetch(
-          `http://localhost:8000/detalle-estudiante/${usuario.id}/`,
+          `https://api.academicadvising.online/detalle-estudiante/${usuarioAEliminar.id}/`,
           {
-            method: "DELETE",
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
             credentials: "include",
-          }
+            body: JSON.stringify({
+              correo: usuarioAEliminar.correo,
+              nombre_usuario: usuarioAEliminar.nombre_usuario,
+              semestre: usuarioAEliminar.semestre || "",
+              grupo: usuarioAEliminar.grupo || "",
+              is_active: false,
+            }),
+          },
         );
 
         const data = await response.json();
 
         if (response.ok) {
-          setMensajeUsuario("Usuario eliminado exitosamente");
+          setMensajeUsuario(
+            data.mensaje || "Estudiante desactivado exitosamente",
+          );
           await handleListarEstudiantes();
         } else {
-          setMensajeUsuario(data.mensaje || "Error al eliminar usuario");
+          setMensajeUsuario(data.mensaje || "Error al desactivar estudiante");
         }
 
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
+        setTimeout(() => setMensajeUsuario(""), 3000);
       } catch (error) {
         setMensajeUsuario("Error de conexión");
         console.error("Error:", error);
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
+        setTimeout(() => setMensajeUsuario(""), 3000);
       }
     }
   };
 
   const handleCrearDocente = async (e) => {
     e.preventDefault();
+    if (creandoDocente) {
+      return;
+    }
+    setCreandoDocente(true);
     setMensajeUsuario("");
     try {
-      const response = await fetch("http://localhost:8000/crear-docente/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        "https://api.academicadvising.online/crear-docente/",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify(nuevoDocente),
         },
-        credentials: "include",
-        body: JSON.stringify(nuevoDocente),
-      });
+      );
 
       const data = await response.json();
 
       if (response.ok) {
         setMensajeUsuario(
-          `Docente creado exitosamente. Contraseña enviada a ${nuevoDocente.correo}`
+          `Docente creado exitosamente. Contraseña enviada a ${nuevoDocente.correo}`,
         );
         setNuevoDocente({
           correo: "",
@@ -671,7 +907,7 @@ Notas importantes:
           subtipo_docente: "",
         });
         // Actualizar la lista de docentes en segundo plano, pero NO cambiar el modo
-        fetch("http://localhost:8000/listar-docentes/", {
+        fetch("https://api.academicadvising.online/listar-docentes/", {
           method: "GET",
           credentials: "include",
         })
@@ -683,31 +919,26 @@ Notas importantes:
             }
           })
           .catch((error) => console.error("Error actualizando lista:", error));
-
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       } else {
         setMensajeUsuario(data.mensaje || "Error al crear docente");
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       }
     } catch (error) {
       setMensajeUsuario("Error de conexión");
       console.error("Error:", error);
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
+    } finally {
+      setCreandoDocente(false);
     }
   };
 
   const handleListarDocentes = async () => {
     try {
-      const response = await fetch("http://localhost:8000/listar-docentes/", {
-        method: "GET",
-        credentials: "include",
-      });
+      const response = await fetch(
+        "https://api.academicadvising.online/listar-docentes/",
+        {
+          method: "GET",
+          credentials: "include",
+        },
+      );
 
       const data = await response.json();
 
@@ -717,16 +948,10 @@ Notas importantes:
         setModoGestionDocentes("listar");
       } else {
         setMensajeUsuario("Error al obtener la lista de docentes");
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       }
     } catch (error) {
       setMensajeUsuario("Error de conexión");
       console.error("Error:", error);
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
     }
   };
 
@@ -739,9 +964,17 @@ Notas importantes:
   const handleSubmitEdicionDocente = async (e) => {
     e.preventDefault();
 
+    // PREVENIR MÚLTIPLES PETICIONES
+    if (editandoDocente) {
+      return;
+    }
+
+    setEditandoDocente(true);
+    setMensajeUsuario("");
+
     try {
       const response = await fetch(
-        `http://localhost:8000/detalle-docente/${docenteEdicion.id}/`,
+        `https://api.academicadvising.online/detalle-docente/${docenteEdicion.id}/`,
         {
           method: "PUT",
           headers: {
@@ -754,7 +987,7 @@ Notas importantes:
             is_active: docenteEdicion.is_active,
             password: docenteEdicion.password,
           }),
-        }
+        },
       );
 
       const data = await response.json();
@@ -767,52 +1000,49 @@ Notas importantes:
       } else {
         setMensajeUsuario(data.mensaje || "Error al actualizar docente");
       }
-
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
     } catch (error) {
       setMensajeUsuario("Error de conexión");
       console.error("Error:", error);
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
+    } finally {
+      setEditandoDocente(false);
     }
   };
 
-  const handleEliminarDocente = async (docente) => {
+  const handleEliminarDocente = async (docenteAEliminar) => {
     const confirmacion = window.confirm(
-      `¿Estás seguro de eliminar el docente ${docente.correo}?`
+      `¿Estás seguro de desactivar al docente ${docenteAEliminar.correo}?\n\nEl docente quedará inactivo pero se conservarán todas sus relaciones con asignaturas y áreas.`,
     );
 
     if (confirmacion) {
       try {
         const response = await fetch(
-          `http://localhost:8000/detalle-docente/${docente.id}/`,
+          `https://api.academicadvising.online/detalle-docente/${docenteAEliminar.id}/`,
           {
-            method: "DELETE",
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
             credentials: "include",
-          }
+            body: JSON.stringify({
+              correo: docenteAEliminar.correo,
+              nombre_usuario: docenteAEliminar.nombre_usuario,
+              is_active: false,
+            }),
+          },
         );
 
         const data = await response.json();
 
         if (response.ok) {
-          setMensajeUsuario("Docente eliminado exitosamente");
+          setMensajeUsuario(data.mensaje || "Docente desactivado exitosamente");
           await handleListarDocentes();
         } else {
-          setMensajeUsuario(data.mensaje || "Error al eliminar docente");
+          setMensajeUsuario(data.mensaje || "Error al desactivar docente");
         }
 
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
+        setTimeout(() => setMensajeUsuario(""), 3000);
       } catch (error) {
         setMensajeUsuario("Error de conexión");
         console.error("Error:", error);
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
+        setTimeout(() => setMensajeUsuario(""), 3000);
       }
     }
   };
@@ -825,7 +1055,7 @@ Notas importantes:
       docentesFiltrados = docentesFiltrados.filter((docente) =>
         docente.correo
           .toLowerCase()
-          .includes(filtrosDocentes.correo.toLowerCase())
+          .includes(filtrosDocentes.correo.toLowerCase()),
       );
     }
     // Filtrar por nombre
@@ -833,7 +1063,7 @@ Notas importantes:
       docentesFiltrados = docentesFiltrados.filter((docente) =>
         docente.nombre_usuario
           .toLowerCase()
-          .includes(filtrosDocentes.nombre_usuario.toLowerCase())
+          .includes(filtrosDocentes.nombre_usuario.toLowerCase()),
       );
     }
 
@@ -1138,10 +1368,13 @@ Notas importantes:
   // Función para cargar la lista de áreas
   const cargarAreas = async () => {
     try {
-      const response = await fetch("http://localhost:8000/listar-areas/", {
-        method: "GET",
-        credentials: "include",
-      });
+      const response = await fetch(
+        "https://api.academicadvising.online/listar-areas/",
+        {
+          method: "GET",
+          credentials: "include",
+        },
+      );
 
       if (response.ok) {
         const data = await response.json();
@@ -1152,26 +1385,23 @@ Notas importantes:
       } else {
         console.error("Error al cargar áreas");
         setMensajeUsuario("Error al cargar áreas");
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       }
     } catch (error) {
       console.error("Error de conexión:", error);
       setMensajeUsuario("Error de conexión");
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
     }
   };
 
   // Función para listar las áreas
   const handleListarAreas = async () => {
     try {
-      const response = await fetch("http://localhost:8000/listar-areas/", {
-        method: "GET",
-        credentials: "include",
-      });
+      const response = await fetch(
+        "https://api.academicadvising.online/listar-areas/",
+        {
+          method: "GET",
+          credentials: "include",
+        },
+      );
 
       if (response.ok) {
         const data = await response.json();
@@ -1182,16 +1412,10 @@ Notas importantes:
         setModoGestionAsignaturas("listar-areas");
       } else {
         setMensajeUsuario("Error al obtener la lista de áreas");
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       }
     } catch (error) {
       setMensajeUsuario("Error de conexión");
       console.error("Error:", error);
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
     }
   };
 
@@ -1199,11 +1423,11 @@ Notas importantes:
   const handleEditarArea = async (area) => {
     try {
       const response = await fetch(
-        `http://localhost:8000/detalle-area/${area.id}/`,
+        `https://api.academicadvising.online/detalle-area/${area.id}/`,
         {
           method: "GET",
           credentials: "include",
-        }
+        },
       );
 
       if (response.ok) {
@@ -1216,16 +1440,10 @@ Notas importantes:
         cargarDocentes();
       } else {
         setMensajeUsuario("Error al obtener los detalles del área");
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       }
     } catch (error) {
       setMensajeUsuario("Error de conexión");
       console.error("Error:", error);
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
     }
   };
 
@@ -1233,9 +1451,17 @@ Notas importantes:
   const handleSubmitEdicionArea = async (e) => {
     e.preventDefault();
 
+    // PREVENIR MÚLTIPLES PETICIONES
+    if (editandoArea) {
+      return;
+    }
+
+    setEditandoArea(true);
+    setMensajeUsuario("");
+
     try {
       const response = await fetch(
-        `http://localhost:8000/detalle-area/${areaEdicion.id}/`,
+        `https://api.academicadvising.online/detalle-area/${areaEdicion.id}/`,
         {
           method: "PUT",
           headers: {
@@ -1246,7 +1472,7 @@ Notas importantes:
             nombre: areaEdicion.nombre,
             docentes: areaEdicion.docentes,
           }),
-        }
+        },
       );
 
       const data = await response.json();
@@ -1258,33 +1484,28 @@ Notas importantes:
       } else {
         setMensajeUsuario(data.mensaje || "Error al actualizar el área");
       }
-
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
     } catch (error) {
       setMensajeUsuario("Error de conexión");
       console.error("Error:", error);
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
+    } finally {
+      setEditandoArea(false);
     }
   };
 
   // Función para eliminar un área
   const handleEliminarArea = async (area) => {
     const confirmacion = window.confirm(
-      `¿Estás seguro de eliminar el área "${area.nombre}"? Esta acción solo es posible si el área no tiene asignaturas asociadas.`
+      `¿Estás seguro de eliminar el área "${area.nombre}"? Esta acción solo es posible si el área no tiene asignaturas asociadas.`,
     );
 
     if (confirmacion) {
       try {
         const response = await fetch(
-          `http://localhost:8000/detalle-area/${area.id}/`,
+          `https://api.academicadvising.online/detalle-area/${area.id}/`,
           {
             method: "DELETE",
             credentials: "include",
-          }
+          },
         );
 
         if (response.ok) {
@@ -1295,16 +1516,9 @@ Notas importantes:
           const data = await response.json();
           setMensajeUsuario(data.mensaje || "Error al eliminar el área");
         }
-
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       } catch (error) {
         setMensajeUsuario("Error de conexión");
         console.error("Error:", error);
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       }
     }
   };
@@ -1328,7 +1542,7 @@ Notas importantes:
     // Filtrar por nombre
     if (filtrosAreas.nombre) {
       areasFiltradas = areasFiltradas.filter((area) =>
-        area.nombre.toLowerCase().includes(filtrosAreas.nombre.toLowerCase())
+        area.nombre.toLowerCase().includes(filtrosAreas.nombre.toLowerCase()),
       );
     }
 
@@ -1401,21 +1615,30 @@ Notas importantes:
                     <td>{area.nombre}</td>
                     <td>{area.num_asignaturas} asignatura(s)</td>
                     <td>
-                      <ul className="docentes-list">
-                        {area.docentes && area.docentes.length > 0 ? (
-                          area.docentes.map((docente, idx) => (
-                            <li key={idx}>{docente.correo}</li>
-                            
-                          ))
-                        ) : (
-                          <li className="alerta-docentes">
-                            Los docentes fueron cambiados de rol o eliminados,
-                            por eso ya no aparecen en esta área. Se recomienda
-                            asignar nuevos docentes, ya que no se permiten áreas
-                            sin docentes.{" "}
-                          </li>
-                        )}
-                      </ul>
+                      {area.docentes && area.docentes.length > 0 ? (
+                        <div className="grupo-estudiantes-cell">
+                          <span className="grupo-estudiantes-contador">
+                            {area.docentes.length} docente
+                            {area.docentes.length !== 1 ? "s" : ""}
+                          </span>
+                          <div className="grupo-chips-container">
+                            {area.docentes.map((docente, idx) => (
+                              <span
+                                key={idx}
+                                className="grupo-chip grupo-chip-readonly"
+                              >
+                                {docente.nombre_usuario || docente.correo}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="alerta-docentes">
+                          Los docentes fueron cambiados de rol o eliminados, por
+                          eso ya no aparecen en esta área. Se recomienda asignar
+                          nuevos docentes.
+                        </p>
+                      )}
                     </td>
                     <td>
                       <div className="director-table-actions">
@@ -1455,10 +1678,13 @@ Notas importantes:
   // Función para cargar docentes
   const cargarDocentes = async () => {
     try {
-      const response = await fetch("http://localhost:8000/listar-docentes/", {
-        method: "GET",
-        credentials: "include",
-      });
+      const response = await fetch(
+        "https://api.academicadvising.online/listar-docentes/",
+        {
+          method: "GET",
+          credentials: "include",
+        },
+      );
 
       if (response.ok) {
         const data = await response.json();
@@ -1474,7 +1700,15 @@ Notas importantes:
   // Función modificada para crear asignatura
   const handleCrearAsignatura = async (e) => {
     e.preventDefault();
+
+    // PREVENIR MÚLTIPLES PETICIONES
+    if (creandoAsignatura) {
+      return;
+    }
+
+    setCreandoAsignatura(true);
     setMensajeUsuario("");
+
     await cargarAreas();
 
     // Determinar si se usarán los docentes del área
@@ -1493,7 +1727,7 @@ Notas importantes:
 
     try {
       const response = await fetch(
-        "http://localhost:8000/gestionar-asignatura/",
+        "https://api.academicadvising.online/gestionar-asignatura/",
         {
           method: "POST",
           headers: {
@@ -1501,14 +1735,14 @@ Notas importantes:
           },
           credentials: "include",
           body: JSON.stringify(asignaturaData),
-        }
+        },
       );
 
       const data = await response.json();
 
       if (response.ok) {
         setMensajeUsuario(
-          `Asignatura ${nuevaAsignatura.nombre} creada exitosamente`
+          `Asignatura ${nuevaAsignatura.nombre} creada exitosamente`,
         );
         setNuevaAsignatura({
           nombre: "",
@@ -1519,43 +1753,48 @@ Notas importantes:
         setNuevaAreaNombre("");
         // Actualizar la lista de asignaturas en segundo plano
         handleListarAsignaturas();
-
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       } else {
         setMensajeUsuario(data.mensaje || "Error al crear asignatura");
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       }
     } catch (error) {
       setMensajeUsuario("Error de conexión");
       console.error("Error:", error);
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
+    } finally {
+      setCreandoAsignatura(false);
     }
   };
+
   const handleCrearArea = async (e) => {
     e.preventDefault();
+
+    // PREVENIR MÚLTIPLES PETICIONES
+    if (creandoArea) {
+      return;
+    }
+
+    setCreandoArea(true);
     setMensajeUsuario("");
+
     console.log("Datos a enviar:", {
       nombre: nuevaArea.nombre,
       docentes: nuevaArea.docentes,
     });
+
     try {
-      const response = await fetch("http://localhost:8000/gestionar-area/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        "https://api.academicadvising.online/gestionar-area/",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({
+            nombre: nuevaArea.nombre,
+            docentes: nuevaArea.docentes,
+          }),
         },
-        credentials: "include",
-        body: JSON.stringify({
-          nombre: nuevaArea.nombre,
-          docentes: nuevaArea.docentes,
-        }),
-      });
+      );
 
       const data = await response.json();
       console.log("Respuesta del servidor:", data);
@@ -1566,7 +1805,7 @@ Notas importantes:
         // Si hay docentes encontrados, mencionarlos
         if (data.docentes_encontrados && data.docentes_encontrados.length > 0) {
           mensaje += `. Docentes asignados: ${data.docentes_encontrados.join(
-            ", "
+            ", ",
           )}`;
         }
 
@@ -1583,22 +1822,14 @@ Notas importantes:
 
         // Actualizar la lista de áreas en segundo plano
         handleListarAreas();
-
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 5000); // Aumentar el tiempo si hay advertencias
       } else {
         setMensajeUsuario(data.mensaje || "Error al crear área");
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       }
     } catch (error) {
       setMensajeUsuario("Error de conexión");
       console.error("Error:", error);
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
+    } finally {
+      setCreandoArea(false);
     }
   };
 
@@ -1606,11 +1837,11 @@ Notas importantes:
   const cargarDocentesPorSubtipo = async () => {
     try {
       const response = await fetch(
-        "http://localhost:8000/listar-docentes-por-subtipo/",
+        "https://api.academicadvising.online/listar-docentes-por-subtipo/",
         {
           method: "GET",
           credentials: "include",
-        }
+        },
       );
 
       if (response.ok) {
@@ -1715,7 +1946,8 @@ Notas importantes:
                 .find((a) => a.nombre === nuevaAsignatura.area)
                 ?.docentes.map((docente, idx) => (
                   <li key={idx}>
-                    {docente.correo} ({docente.subtipo_docente})
+                    {docente.nombre_usuario || docente.correo} (
+                    {docente.subtipo_docente})
                   </li>
                 ))}
             </ul>
@@ -1723,8 +1955,12 @@ Notas importantes:
         )}
       </div>
 
-      <button type="submit" className="director-submit-button">
-        Crear Asignatura
+      <button
+        type="submit"
+        className="director-submit-button"
+        disabled={creandoAsignatura}
+      >
+        {creandoAsignatura ? "Creando..." : "Crear Asignatura"}
       </button>
     </form>
   );
@@ -1750,44 +1986,50 @@ Notas importantes:
       <div className="director-form-group">
         <label>Docentes Asignados</label>
         <div className="director-docentes-checkbox-container">
-          {listaDocentes.map((docente) => (
-            <div key={docente.id} className="director-docente-checkbox-item">
-              <input
-                type="checkbox"
-                id={`docente-area-new-${docente.id}`}
-                value={docente.correo}
-                checked={nuevaArea.docentes.includes(docente.correo)}
-                onChange={(e) => {
-                  const correo = e.target.value;
-                  const isChecked = e.target.checked;
+          {listaDocentes
+            .filter((d) => d.is_active !== false)
+            .map((docente) => (
+              <div key={docente.id} className="director-docente-checkbox-item">
+                <input
+                  type="checkbox"
+                  id={`docente-area-new-${docente.id}`}
+                  value={docente.correo}
+                  checked={nuevaArea.docentes.includes(docente.correo)}
+                  onChange={(e) => {
+                    const correo = e.target.value;
+                    const isChecked = e.target.checked;
 
-                  setNuevaArea((prev) => {
-                    const docentes = isChecked
-                      ? [...prev.docentes, correo]
-                      : prev.docentes.filter((d) => d !== correo);
-                    return { ...prev, docentes };
-                  });
-                }}
-              />
-              <label
-                htmlFor={`docente-area-new-${docente.id}`}
-                className="director-docente-label"
-              >
-                <span className="director-docente-info">
-                  <span className="director-docente-correo">
-                    {docente.nombre_usuario}
+                    setNuevaArea((prev) => {
+                      const docentes = isChecked
+                        ? [...prev.docentes, correo]
+                        : prev.docentes.filter((d) => d !== correo);
+                      return { ...prev, docentes };
+                    });
+                  }}
+                />
+                <label
+                  htmlFor={`docente-area-new-${docente.id}`}
+                  className="director-docente-label"
+                >
+                  <span className="director-docente-info">
+                    <span className="director-docente-correo">
+                      {docente.nombre_usuario}
+                    </span>
+                    <span className="director-docente-tipo">
+                      {docente.subtipo_docente}
+                    </span>
                   </span>
-                  <span className="director-docente-tipo">
-                    {docente.subtipo_docente}
-                  </span>
-                </span>
-              </label>
-            </div>
-          ))}
+                </label>
+              </div>
+            ))}
         </div>
       </div>
-      <button type="submit" className="director-submit-button">
-        Crear Área
+      <button
+        type="submit"
+        className="director-submit-button"
+        disabled={creandoArea}
+      >
+        {creandoArea ? "Creando..." : "Crear Área"}
       </button>
     </form>
   );
@@ -1797,11 +2039,11 @@ Notas importantes:
     cargarAreas();
     try {
       const response = await fetch(
-        "http://localhost:8000/gestionar-asignatura/",
+        "https://api.academicadvising.online/gestionar-asignatura/",
         {
           method: "GET",
           credentials: "include",
-        }
+        },
       );
 
       const data = await response.json();
@@ -1812,16 +2054,10 @@ Notas importantes:
         setModoGestionAsignaturas("listar");
       } else {
         setMensajeUsuario("Error al obtener la lista de asignaturas");
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       }
     } catch (error) {
       setMensajeUsuario("Error de conexión");
       console.error("Error:", error);
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
     }
   };
 
@@ -1830,18 +2066,18 @@ Notas importantes:
     cargarAreas();
     try {
       const response = await fetch(
-        `http://localhost:8000/detalle-asignatura/${asignatura.id}/`,
+        `https://api.academicadvising.online/detalle-asignatura/${asignatura.id}/`,
         {
           method: "GET",
           credentials: "include",
-        }
+        },
       );
 
       if (response.ok) {
         const detalleAsignatura = await response.json();
         const areaDocentes =
           listaAreas.find(
-            (area) => area.nombre === detalleAsignatura.area.nombre
+            (area) => area.nombre === detalleAsignatura.area.nombre,
           )?.docentes || [];
 
         setAsignaturaEdicion({
@@ -1851,22 +2087,17 @@ Notas importantes:
           semestre: detalleAsignatura.semestre,
           docentes: areaDocentes.map((docente) => ({
             correo: docente.correo,
+            nombre_usuario: docente.nombre_usuario,
             subtipo_docente: docente.subtipo_docente,
           })),
         });
         setModoGestionAsignaturas("editar");
       } else {
         setMensajeUsuario("Error al obtener detalles de la asignatura");
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       }
     } catch (error) {
       setMensajeUsuario("Error de conexión");
       console.error("Error:", error);
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
     }
   };
 
@@ -1874,9 +2105,17 @@ Notas importantes:
   const handleSubmitEdicionAsignatura = async (e) => {
     e.preventDefault();
 
+    // PREVENIR MÚLTIPLES PETICIONES
+    if (editandoAsignatura) {
+      return;
+    }
+
+    setEditandoAsignatura(true);
+    setMensajeUsuario("");
+
     try {
       const response = await fetch(
-        `http://localhost:8000/detalle-asignatura/${asignaturaEdicion.id}/`,
+        `https://api.academicadvising.online/detalle-asignatura/${asignaturaEdicion.id}/`,
         {
           method: "PUT",
           headers: {
@@ -1892,7 +2131,7 @@ Notas importantes:
             semestre: asignaturaEdicion.semestre,
             docentes: asignaturaEdicion.docentes,
           }),
-        }
+        },
       );
 
       const data = await response.json();
@@ -1905,33 +2144,28 @@ Notas importantes:
       } else {
         setMensajeUsuario(data.mensaje || "Error al actualizar asignatura");
       }
-
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
     } catch (error) {
       setMensajeUsuario("Error de conexión");
       console.error("Error:", error);
-      setTimeout(() => {
-        setMensajeUsuario("");
-      }, 3000);
+    } finally {
+      setEditandoAsignatura(false);
     }
   };
 
   // Función para eliminar asignatura
   const handleEliminarAsignatura = async (asignatura) => {
     const confirmacion = window.confirm(
-      `¿Estás seguro de eliminar la asignatura ${asignatura.nombre}?`
+      `¿Estás seguro de eliminar la asignatura ${asignatura.nombre}?`,
     );
 
     if (confirmacion) {
       try {
         const response = await fetch(
-          `http://localhost:8000/detalle-asignatura/${asignatura.id}/`,
+          `https://api.academicadvising.online/detalle-asignatura/${asignatura.id}/`,
           {
             method: "DELETE",
             credentials: "include",
-          }
+          },
         );
 
         const data = await response.json();
@@ -1942,16 +2176,9 @@ Notas importantes:
         } else {
           setMensajeUsuario(data.mensaje || "Error al eliminar asignatura");
         }
-
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       } catch (error) {
         setMensajeUsuario("Error de conexión");
         console.error("Error:", error);
-        setTimeout(() => {
-          setMensajeUsuario("");
-        }, 3000);
       }
     }
   };
@@ -1965,7 +2192,7 @@ Notas importantes:
       asignaturasFiltradas = asignaturasFiltradas.filter((asignatura) =>
         asignatura.nombre
           .toLowerCase()
-          .includes(filtrosAsignaturas.nombre.toLowerCase())
+          .includes(filtrosAsignaturas.nombre.toLowerCase()),
       );
     }
 
@@ -1974,14 +2201,14 @@ Notas importantes:
       asignaturasFiltradas = asignaturasFiltradas.filter((asignatura) =>
         asignatura.area.nombre
           .toLowerCase()
-          .includes(filtrosAsignaturas.area.toLowerCase())
+          .includes(filtrosAsignaturas.area.toLowerCase()),
       );
     }
 
     // Filtrar por semestre
     if (filtrosAsignaturas.semestre) {
       asignaturasFiltradas = asignaturasFiltradas.filter(
-        (asignatura) => asignatura.semestre === filtrosAsignaturas.semestre
+        (asignatura) => asignatura.semestre === filtrosAsignaturas.semestre,
       );
     }
 
@@ -2112,20 +2339,29 @@ Notas importantes:
                     <td>{asignatura.area.nombre}</td>
                     <td>{asignatura.semestre_display}</td>
                     <td>
-                      <ul className="docentes-list">
-                        {asignatura.docentes &&
-                        asignatura.docentes.length > 0 ? (
-                          asignatura.docentes.map((docente, index) => (
-                            <li key={index}>{docente.correo}</li>
-                          ))
-                        ) : (
-                          <li className="alerta-docentes">
-                            No hay docentes asignados en el área de esta
-                            asignatura. Se recomienda asignar docentes nuevos
-                            para esa área.
-                          </li>
-                        )}
-                      </ul>
+                      {asignatura.docentes && asignatura.docentes.length > 0 ? (
+                        <div className="grupo-estudiantes-cell">
+                          <span className="grupo-estudiantes-contador">
+                            {asignatura.docentes.length} docente
+                            {asignatura.docentes.length !== 1 ? "s" : ""}
+                          </span>
+                          <div className="grupo-chips-container">
+                            {asignatura.docentes.map((docente, index) => (
+                              <span
+                                key={index}
+                                className="grupo-chip grupo-chip-readonly"
+                              >
+                                {docente.nombre_usuario || docente.correo}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="alerta-docentes">
+                          No hay docentes asignados en el área de esta
+                          asignatura. Se recomienda asignar docentes nuevos.
+                        </p>
+                      )}
                     </td>
 
                     <td>
@@ -2162,52 +2398,80 @@ Notas importantes:
     );
   };
 
-  // Contenido para la sección "gestion-asignaturas" con el nuevo botón para listar áreas
-  // Contenido para la sección "gestion-asignaturas" con el nuevo botón para listar áreas
+  // MODIFICAR la sección de gestión de asignaturas para incluir la verificación de periodo
+  const gestionAsignaturasButtons = (
+    <div className="director-user-management-buttons">
+      <button
+        onClick={() => setModoGestionAsignaturas("añadir")}
+        className={
+          modoGestionAsignaturas === "añadir" ? "director-active-button" : ""
+        }
+        disabled={!directorEnPeriodoActivo}
+        title={
+          !directorEnPeriodoActivo
+            ? "No disponible fuera del periodo activo"
+            : ""
+        }
+      >
+        Añadir Asignatura
+      </button>
+      <button
+        onClick={handleListarAsignaturas}
+        className={
+          modoGestionAsignaturas === "listar" ? "director-active-button" : ""
+        }
+        disabled={!directorEnPeriodoActivo}
+        title={
+          !directorEnPeriodoActivo
+            ? "No disponible fuera del periodo activo"
+            : ""
+        }
+      >
+        Listar Asignaturas
+      </button>
+      <button
+        onClick={handleListarAreas}
+        className={
+          modoGestionAsignaturas === "listar-areas"
+            ? "director-active-button"
+            : ""
+        }
+        disabled={!directorEnPeriodoActivo}
+        title={
+          !directorEnPeriodoActivo
+            ? "No disponible fuera del periodo activo"
+            : ""
+        }
+      >
+        Listar Áreas
+      </button>
+      <button
+        onClick={() => {
+          cargarDocentes(); // Llama a la función cargarDocentes
+          setModoGestionAsignaturas("añadir-area"); // Cambia el modo de gestión
+        }}
+        className={
+          modoGestionAsignaturas === "añadir-area"
+            ? "director-active-button"
+            : ""
+        }
+        disabled={!directorEnPeriodoActivo}
+        title={
+          !directorEnPeriodoActivo
+            ? "No disponible fuera del periodo activo"
+            : ""
+        }
+      >
+        Añadir Área
+      </button>
+    </div>
+  );
+
+  // Contenido para la sección "gestion-asignaturas"
   const gestionAsignaturasContent = (
     <div className="director-section-content">
       <h2>Gestión de Asignaturas</h2>
-      <div className="director-user-management-buttons">
-        <button
-          onClick={() => setModoGestionAsignaturas("añadir")}
-          className={
-            modoGestionAsignaturas === "añadir" ? "director-active-button" : ""
-          }
-        >
-          Añadir Asignatura
-        </button>
-        <button
-          onClick={handleListarAsignaturas}
-          className={
-            modoGestionAsignaturas === "listar" ? "director-active-button" : ""
-          }
-        >
-          Listar Asignaturas
-        </button>
-        <button
-          onClick={handleListarAreas}
-          className={
-            modoGestionAsignaturas === "listar-areas"
-              ? "director-active-button"
-              : ""
-          }
-        >
-          Listar Áreas
-        </button>
-        <button
-          onClick={() => {
-            cargarDocentes(); // Llama a la función cargarDocentes
-            setModoGestionAsignaturas("añadir-area"); // Cambia el modo de gestión
-          }}
-          className={
-            modoGestionAsignaturas === "añadir-area"
-              ? "director-active-button"
-              : ""
-          }
-        >
-          Añadir Área
-        </button>
-      </div>
+      {gestionAsignaturasButtons}
       {modoGestionAsignaturas === "añadir" && formAñadirAsignatura}
       {modoGestionAsignaturas === "añadir-area" && formAñadirArea}
       {modoGestionAsignaturas === "listar" && renderListaAsignaturas()}
@@ -2310,7 +2574,7 @@ Notas importantes:
                   >
                     <span className="director-docente-info">
                       <span className="director-docente-correo">
-                        {docente.correo}
+                        {docente.nombre_usuario || docente.correo}
                       </span>
                       <span className="director-docente-subtipo">
                         {docente.subtipo_docente}
@@ -2322,8 +2586,12 @@ Notas importantes:
             </div>
           </div>
           <div className="director-form-buttons">
-            <button type="submit" className="director-guardar-cambios-button">
-              Guardar Cambios
+            <button
+              type="submit"
+              className="director-guardar-cambios-button"
+              disabled={editandoAsignatura}
+            >
+              {editandoAsignatura ? "Guardando..." : "Guardar Cambios"}
             </button>
             <button
               type="button"
@@ -2358,43 +2626,62 @@ Notas importantes:
           <div className="director-form-group">
             <label>Docentes Asignados al Área</label>
             <div className="director-docentes-checkbox-container">
-              {listaDocentes.map((docente) => (
-                <div
-                  key={docente.id}
-                  className="director-docente-checkbox-item"
-                >
-                  <input
-                    type="checkbox"
-                    id={`docente-area-${docente.id}`}
-                    value={docente.correo}
-                    checked={areaEdicion.docentes.includes(docente.correo)}
-                    onChange={(e) => {
-                      const correo = e.target.value;
-                      const isChecked = e.target.checked;
-
-                      setAreaEdicion((prev) => {
-                        const docentes = isChecked
-                          ? [...prev.docentes, correo]
-                          : prev.docentes.filter((d) => d !== correo);
-                        return { ...prev, docentes };
-                      });
-                    }}
-                  />
-                  <label
-                    htmlFor={`docente-area-${docente.id}`}
-                    className="director-docente-label"
+              {listaDocentes
+                .filter(
+                  (d) =>
+                    d.is_active !== false ||
+                    areaEdicion.docentes.includes(d.correo),
+                )
+                .map((docente) => (
+                  <div
+                    key={docente.id}
+                    className="director-docente-checkbox-item"
+                    style={{ opacity: docente.is_active === false ? 0.55 : 1 }}
                   >
-                    <span className="director-docente-info">
-                      <span className="director-docente-correo">
-                        {docente.nombre_usuario}
+                    <input
+                      type="checkbox"
+                      id={`docente-area-${docente.id}`}
+                      value={docente.correo}
+                      checked={areaEdicion.docentes.includes(docente.correo)}
+                      disabled={docente.is_active === false}
+                      onChange={(e) => {
+                        const correo = e.target.value;
+                        const isChecked = e.target.checked;
+
+                        setAreaEdicion((prev) => {
+                          const docentes = isChecked
+                            ? [...prev.docentes, correo]
+                            : prev.docentes.filter((d) => d !== correo);
+                          return { ...prev, docentes };
+                        });
+                      }}
+                    />
+                    <label
+                      htmlFor={`docente-area-${docente.id}`}
+                      className="director-docente-label"
+                    >
+                      <span className="director-docente-info">
+                        <span className="director-docente-correo">
+                          {docente.nombre_usuario}
+                          {docente.is_active === false && (
+                            <span
+                              style={{
+                                marginLeft: "6px",
+                                fontSize: "0.75rem",
+                                color: "#d32f2f",
+                              }}
+                            >
+                              (Inactivo)
+                            </span>
+                          )}
+                        </span>
+                        <span className="director-docente-tipo">
+                          {docente.subtipo_docente}
+                        </span>
                       </span>
-                      <span className="director-docente-tipo">
-                        {docente.subtipo_docente}
-                      </span>
-                    </span>
-                  </label>
-                </div>
-              ))}
+                    </label>
+                  </div>
+                ))}
             </div>
           </div>
           <div className="director-form-info">
@@ -2413,8 +2700,12 @@ Notas importantes:
             )}
           </div>
           <div className="director-form-buttons">
-            <button type="submit" className="director-guardar-cambios-button">
-              Guardar Cambios
+            <button
+              type="submit"
+              className="director-guardar-cambios-button"
+              disabled={editandoArea}
+            >
+              {editandoArea ? "Guardando..." : "Guardar Cambios"}
             </button>
             <button
               type="button"
@@ -2442,6 +2733,7 @@ Notas importantes:
       )}
     </div>
   );
+
   // Añadir este efecto para cargar los docentes del subtipo correspondiente
   useEffect(() => {
     cargarDocentesPorSubtipo();
@@ -2449,12 +2741,19 @@ Notas importantes:
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      // Si el menú está abierto y se da click en cualquier lado
       if (showUserMenu) {
-        setShowUserMenu(false); // Cerrar el menú
-        setShowPerfil(false); // Cerrar perfil
-        setShowCambiarClave(false); // Cerrar cambiar clave
-        setActiveSection(""); // Volver a mostrar el Carousel
+        setShowUserMenu(false);
+        setShowPerfil(false);
+        setShowCambiarClave(false);
+        setActiveSection("");
+      }
+      // Cierra el menú móvil si se hace clic fuera de él
+      if (
+        showMobileMenu &&
+        !event.target.closest(".estudiante-hamburger-btn") &&
+        !event.target.closest(".estudiante-mobile-menu")
+      ) {
+        setShowMobileMenu(false);
       }
     };
 
@@ -2465,7 +2764,1402 @@ Notas importantes:
     };
   }, [showUserMenu]);
 
+  // FUNCIÓN PARA RENDERIZAR LAS OPCIONES DE NAVEGACIÓN
+  const renderNavOptions = () => {
+    return options.map((option) => {
+      const habilitado = botonHabilitado(option.id);
+      const isActive = activeSection === option.id;
+
+      return (
+        <li key={option.id}>
+          <a
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              if (habilitado) {
+                handleSectionClick(option.id);
+              }
+            }}
+            className={`${isActive ? "director-active" : ""} ${
+              !habilitado ? "director-disabled-option" : ""
+            }`}
+            style={!habilitado ? { opacity: 0.5, cursor: "not-allowed" } : {}}
+            title={!habilitado ? "No disponible fuera del periodo activo" : ""}
+          >
+            {option.icon && <option.icon size={18} />}
+            <span>{option.label}</span>
+          </a>
+        </li>
+      );
+    });
+  };
+
+  // MODIFICAR la sección de gestión de estudiantes
+  const gestionEstudiantesButtons = (
+    <div className="director-user-management-buttons">
+      <button
+        onClick={() => setModoGestionEstudiantes("añadir")}
+        className={
+          modoGestionEstudiantes === "añadir" ? "director-active-button" : ""
+        }
+        disabled={!hayPeriodoActivo || !directorEnPeriodoActivo}
+        title={
+          !directorEnPeriodoActivo
+            ? "No disponible fuera del periodo activo"
+            : ""
+        }
+      >
+        Añadir Estudiante
+      </button>
+      <button
+        onClick={() => setModoGestionEstudiantes("importar")}
+        className={
+          modoGestionEstudiantes === "importar" ? "director-active-button" : ""
+        }
+        disabled={!hayPeriodoActivo || !directorEnPeriodoActivo}
+        title={
+          !directorEnPeriodoActivo
+            ? "No disponible fuera del periodo activo"
+            : ""
+        }
+      >
+        Importar Estudiantes
+      </button>
+      <button
+        onClick={handleListarEstudiantes}
+        className={
+          modoGestionEstudiantes === "listar" ? "director-active-button" : ""
+        }
+        disabled={!hayPeriodoActivo || !directorEnPeriodoActivo}
+        title={
+          !directorEnPeriodoActivo
+            ? "No disponible fuera del periodo activo"
+            : ""
+        }
+      >
+        Listar Estudiantes
+      </button>
+    </div>
+  );
+
+  // MODIFICAR la sección de gestión de docentes
+  const gestionDocentesButtons = (
+    <div className="director-user-management-buttons">
+      <button
+        onClick={() => setModoGestionDocentes("añadir")}
+        className={
+          modoGestionDocentes === "añadir" ? "director-active-button" : ""
+        }
+        disabled={!hayPeriodoActivo || !directorEnPeriodoActivo}
+        title={
+          !directorEnPeriodoActivo
+            ? "No disponible fuera del periodo activo"
+            : ""
+        }
+      >
+        Añadir Docente
+      </button>
+      <button
+        onClick={handleListarDocentes}
+        className={
+          modoGestionDocentes === "listar" ? "director-active-button" : ""
+        }
+        disabled={!hayPeriodoActivo || !directorEnPeriodoActivo}
+        title={
+          !directorEnPeriodoActivo
+            ? "No disponible fuera del periodo activo"
+            : ""
+        }
+      >
+        Listar Docentes
+      </button>
+    </div>
+  );
+
+  // ── GRUPOS DE INVESTIGACIÓN ──────────────────────────────────────────────────
+
+  /** Carga asignaturas del área de investigación del periodo activo */
+  const cargarAsignaturasInvestigacion = async () => {
+    try {
+      const response = await fetch(
+        "https://api.academicadvising.online/gestionar-asignatura/",
+        { method: "GET", credentials: "include" },
+      );
+      if (response.ok) {
+        const data = await response.json();
+        const soloInvestigacion = (data.asignaturas || []).filter((a) =>
+          a.area?.nombre?.toLowerCase().includes("investigaci"),
+        );
+        setListaAsignaturasInvestigacion(soloInvestigacion);
+      }
+    } catch (error) {
+      console.error("Error cargando asignaturas de investigación:", error);
+    }
+  };
+
+  const cargarDocentesParaGrupo = async (areaId = null) => {
+    try {
+      if (areaId) {
+        // Carga solo los docentes del área vinculada a la asignatura seleccionada
+        const response = await fetch(
+          `https://api.academicadvising.online/detalle-area/${areaId}/`,
+          { method: "GET", credentials: "include" },
+        );
+        if (response.ok) {
+          const data = await response.json();
+          // detalle-area devuelve { docentes: [{correo, nombre_usuario, subtipo_docente}] }
+          const docentes = (data.docentes || []).map((d) => ({
+            id: d.id,
+            nombre: d.nombre_usuario,
+            correo: d.correo,
+            subtipo_docente: d.subtipo_docente,
+            is_active: d.is_active,
+          }));
+          setListaDocentesGrupo(docentes);
+        }
+      } else {
+        // Sin asignatura seleccionada: limpiar la lista
+        setListaDocentesGrupo([]);
+      }
+    } catch (error) {
+      console.error("Error cargando docentes para grupo:", error);
+      setListaDocentesGrupo([]);
+    }
+  };
+
+  /** Carga estudiantes del periodo activo para el selector */
+  const cargarEstudiantesParaGrupo = async () => {
+    try {
+      const response = await fetch(
+        "https://api.academicadvising.online/listar-estudiantes/",
+        { method: "GET", credentials: "include" },
+      );
+      if (response.ok) {
+        const data = await response.json();
+        setListaEstudiantesGrupo(Array.isArray(data) ? data : []);
+      }
+    } catch (error) {
+      console.error("Error cargando estudiantes para grupo:", error);
+    }
+  };
+
+  const handleListarGrupos = async () => {
+    try {
+      const response = await fetch(
+        "https://api.academicadvising.online/gestionar-grupos-investigacion/",
+        { method: "GET", credentials: "include" },
+      );
+      const data = await response.json();
+      if (response.ok) {
+        setListaGrupos(data.grupos || []);
+        setListaGruposFiltrada(data.grupos || []);
+        setModoGestionGrupos("listar");
+      } else {
+        setMensajeUsuario(data.mensaje || "Error al listar grupos");
+      }
+    } catch {
+      setMensajeUsuario("Error de conexión");
+    }
+  };
+
+  const handleCrearGrupo = async (e) => {
+    e.preventDefault();
+    if (creandoGrupo) return;
+    setCreandoGrupo(true);
+    setMensajeUsuario("");
+    try {
+      const response = await fetch(
+        "https://api.academicadvising.online/gestionar-grupos-investigacion/",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            nombre_proyecto: nuevoGrupo.nombre_proyecto || null,
+            asignatura_id: parseInt(nuevoGrupo.asignatura_id),
+            docente_id: parseInt(nuevoGrupo.docente_id),
+            estudiantes_ids: nuevoGrupo.estudiantes_ids.map(Number),
+            estado: "Activo",
+          }),
+        },
+      );
+      const data = await response.json();
+      if (response.ok) {
+        setMensajeUsuario("Grupo de investigación creado exitosamente");
+        setNuevoGrupo({
+          nombre_proyecto: "",
+          asignatura_id: "",
+          docente_id: "",
+          estudiantes_ids: [],
+          estado: "Activo",
+        });
+        await handleListarGrupos();
+        setModoGestionGrupos("listar");
+      } else {
+        const errores = data.errores ? ` — ${data.errores.join(", ")}` : "";
+        setMensajeUsuario((data.mensaje || "Error al crear grupo") + errores);
+      }
+    } catch {
+      setMensajeUsuario("Error de conexión");
+    } finally {
+      setCreandoGrupo(false);
+    }
+  };
+
+  const handleEditarGrupo = async (grupo) => {
+    if (["Finalizado", "Cancelado"].includes(grupo.estado)) {
+      const etiqueta = grupo.estado.toLowerCase();
+      setMensajeUsuario(
+        `Este grupo se encuentra ${etiqueta} y no puede ser modificado. ` +
+          `Si necesitas realizar cambios, utiliza la opción de clonar grupo.`,
+      );
+      return;
+    }
+    try {
+      const response = await fetch(
+        `https://api.academicadvising.online/detalle-grupo-investigacion/${grupo.id}/`,
+        { method: "GET", credentials: "include" },
+      );
+      if (response.ok) {
+        const detalle = await response.json();
+        const estadoGuardado = detalle.estado || "Activo";
+        setGrupoEdicion({
+          id: detalle.id,
+          nombre_proyecto: detalle.nombre_proyecto || "",
+          asignatura_id: detalle.asignatura?.id || "",
+          docente_id: detalle.docente?.id || "",
+          estudiantes_ids: (detalle.estudiantes || []).map((e) =>
+            e.id.toString(),
+          ),
+          estado: estadoGuardado,
+          es_clon: detalle.es_clon || false,
+          docente_nombre: detalle.docente?.nombre_usuario || "",
+          estudiantes_detalle: detalle.estudiantes || [],
+        });
+        setGrupoEdicionEstadoOriginal(estadoGuardado);
+        await cargarAsignaturasInvestigacion();
+        // Cargar docentes del área de la asignatura del grupo
+        if (detalle.asignatura?.id) {
+          // Buscar el areaId: el detalle del grupo trae asignatura.area como string,
+          // necesitamos el id. Lo buscamos en la lista cargada o hacemos fetch al detalle de asignatura.
+          const respAsig = await fetch(
+            `https://api.academicadvising.online/detalle-asignatura/${detalle.asignatura.id}/`,
+            { method: "GET", credentials: "include" },
+          );
+          if (respAsig.ok) {
+            const dataAsig = await respAsig.json();
+            await cargarDocentesParaGrupo(dataAsig.area?.id || null);
+          } else {
+            await cargarDocentesParaGrupo(null);
+          }
+        } else {
+          await cargarDocentesParaGrupo(null);
+        }
+        await cargarEstudiantesParaGrupo();
+        setModoGestionGrupos("editar");
+      } else {
+        setMensajeUsuario("Error al cargar el grupo");
+      }
+    } catch {
+      setMensajeUsuario("Error de conexión");
+    }
+  };
+
+  const handleSubmitEdicionGrupo = async (e) => {
+    e.preventDefault();
+    if (editandoGrupo) return;
+    setEditandoGrupo(true);
+    setMensajeUsuario("");
+    try {
+      const response = await fetch(
+        `https://api.academicadvising.online/detalle-grupo-investigacion/${grupoEdicion.id}/`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(
+            grupoEdicion.es_clon
+              ? {
+                  nombre_proyecto: grupoEdicion.nombre_proyecto || null,
+                  estado: grupoEdicion.estado,
+                }
+              : {
+                  nombre_proyecto: grupoEdicion.nombre_proyecto || null,
+                  docente_id: parseInt(grupoEdicion.docente_id),
+                  estudiantes_ids: grupoEdicion.estudiantes_ids.map(Number),
+                  estado: grupoEdicion.estado,
+                },
+          ),
+        },
+      );
+      const data = await response.json();
+      if (response.ok) {
+        setMensajeUsuario("Grupo actualizado exitosamente");
+        await handleListarGrupos();
+        setModoGestionGrupos("listar");
+        setGrupoEdicion(null);
+        setGrupoEdicionEstadoOriginal(null);
+      } else {
+        const errores = data.errores ? ` — ${data.errores.join(", ")}` : "";
+        setMensajeUsuario(
+          (data.mensaje || "Error al actualizar grupo") + errores,
+        );
+      }
+    } catch {
+      setMensajeUsuario("Error de conexión");
+    } finally {
+      setEditandoGrupo(false);
+    }
+  };
+
+  const handleEliminarGrupo = async (grupo) => {
+    const confirmar = window.confirm(
+      `¿Eliminar el grupo "${grupo.nombre_proyecto || "sin nombre"}"?`,
+    );
+    if (!confirmar) return;
+    try {
+      const response = await fetch(
+        `https://api.academicadvising.online/detalle-grupo-investigacion/${grupo.id}/`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        },
+      );
+      if (response.ok) {
+        setMensajeUsuario("Grupo eliminado exitosamente");
+        await handleListarGrupos();
+      } else {
+        const data = await response.json();
+        setMensajeUsuario(data.mensaje || "Error al eliminar grupo");
+      }
+    } catch {
+      setMensajeUsuario("Error de conexión");
+    }
+  };
+
+  const handleCambiarEstadoGrupo = async (grupo, nuevoEstado) => {
+    const etiqueta = nuevoEstado === "Finalizado" ? "finalizar" : "cancelar";
+    const confirmar = window.confirm(
+      `¿Deseas ${etiqueta} el grupo "${grupo.nombre_proyecto || "sin nombre"}"?\nEsta acción no se puede revertir.`,
+    );
+    if (!confirmar) return;
+    try {
+      const response = await fetch(
+        `https://api.academicadvising.online/detalle-grupo-investigacion/${grupo.id}/`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ estado: nuevoEstado }),
+        },
+      );
+      const data = await response.json();
+      if (response.ok) {
+        setMensajeUsuario(
+          `Grupo ${nuevoEstado === "Finalizado" ? "finalizado" : "cancelado"} exitosamente`,
+        );
+        await handleListarGrupos();
+      } else {
+        setMensajeUsuario(data.mensaje || `Error al ${etiqueta} grupo`);
+      }
+    } catch {
+      setMensajeUsuario("Error de conexión");
+    }
+  };
+
+  /** Abre el formulario de clonación precargado con los datos del grupo */
+  const abrirFormularioClonacion = async (grupo) => {
+    setGrupoAClonar(grupo);
+    // Precargar datos del original
+    setDatosClonacion({
+      nombre_proyecto: grupo.nombre_proyecto || "",
+      docente_id: grupo.docente?.id?.toString() || "",
+      estudiantes_ids: (grupo.estudiantes || []).map((e) => e.id.toString()),
+    });
+    // Cargar listas auxiliares
+    await cargarAsignaturasInvestigacion();
+    await cargarEstudiantesParaGrupo();
+    // Cargar docentes del área de la asignatura del grupo original
+    if (grupo.asignatura?.id) {
+      const respAsig = await fetch(
+        `https://api.academicadvising.online/detalle-asignatura/${grupo.asignatura.id}/`,
+        { method: "GET", credentials: "include" },
+      );
+      if (respAsig.ok) {
+        const dataAsig = await respAsig.json();
+        await cargarDocentesParaGrupo(dataAsig.area?.id || null);
+      }
+    }
+    setModoGestionGrupos("clonar");
+  };
+
+  const handleClonarGrupo = async (e) => {
+    e.preventDefault();
+    if (clonandoGrupo) return;
+    setClonandoGrupo(true);
+    setMensajeUsuario("");
+    try {
+      const response = await fetch(
+        `https://api.academicadvising.online/clonar-grupo-investigacion/${grupoAClonar.id}/`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            nombre_proyecto: datosClonacion.nombre_proyecto || null,
+            docente_id: parseInt(datosClonacion.docente_id),
+            estudiantes_ids: datosClonacion.estudiantes_ids.map(Number),
+          }),
+        },
+      );
+      const data = await response.json();
+      if (response.ok) {
+        setMensajeUsuario(`Grupo clonado exitosamente.`);
+        setGrupoAClonar(null);
+        setDatosClonacion({
+          nombre_proyecto: "",
+          docente_id: "",
+          estudiantes_ids: [],
+        });
+        await handleListarGrupos();
+        setModoGestionGrupos("listar");
+      } else {
+        const errores = data.errores ? ` — ${data.errores.join(", ")}` : "";
+        setMensajeUsuario((data.mensaje || "Error al clonar grupo") + errores);
+      }
+    } catch {
+      setMensajeUsuario("Error de conexión");
+    } finally {
+      setClonandoGrupo(false);
+    }
+  };
+
+  const aplicarFiltrosGrupos = () => {
+    let filtrados = [...listaGrupos];
+    if (filtrosGrupos.nombre_proyecto) {
+      filtrados = filtrados.filter((g) =>
+        (g.nombre_proyecto || "")
+          .toLowerCase()
+          .includes(filtrosGrupos.nombre_proyecto.toLowerCase()),
+      );
+    }
+    if (filtrosGrupos.asignatura) {
+      filtrados = filtrados.filter((g) =>
+        g.asignatura?.nombre
+          ?.toLowerCase()
+          .includes(filtrosGrupos.asignatura.toLowerCase()),
+      );
+    }
+    if (filtrosGrupos.estado) {
+      filtrados = filtrados.filter((g) => g.estado === filtrosGrupos.estado);
+    }
+    setListaGruposFiltrada(filtrados);
+  };
+
+  useEffect(() => {
+    aplicarFiltrosGrupos();
+  }, [filtrosGrupos, listaGrupos]);
+
+  const renderListaGrupos = () => (
+    <div className="director-users-list-container">
+      {/* Filtros */}
+      <div className="director-search-form">
+        <h3>Filtrar Grupos de Investigación</h3>
+        <div className="director-search-fields">
+          <div className="director-form-group">
+            <label>Nombre del Proyecto:</label>
+            <div className="director-search-input">
+              <input
+                type="text"
+                value={filtrosGrupos.nombre_proyecto}
+                onChange={(e) =>
+                  setFiltrosGrupos({
+                    ...filtrosGrupos,
+                    nombre_proyecto: e.target.value,
+                  })
+                }
+                placeholder="Buscar por proyecto"
+              />
+              <Search size={20} className="director-search-icon" />
+            </div>
+          </div>
+          <div className="director-form-group">
+            <label>Asignatura:</label>
+            <div className="director-search-input">
+              <input
+                type="text"
+                value={filtrosGrupos.asignatura}
+                onChange={(e) =>
+                  setFiltrosGrupos({
+                    ...filtrosGrupos,
+                    asignatura: e.target.value,
+                  })
+                }
+                placeholder="Buscar por asignatura"
+              />
+              <Search size={20} className="director-search-icon" />
+            </div>
+          </div>
+          <div className="director-form-group">
+            <label>Estado:</label>
+            <select
+              value={filtrosGrupos.estado}
+              onChange={(e) =>
+                setFiltrosGrupos({ ...filtrosGrupos, estado: e.target.value })
+              }
+            >
+              <option value="">Todos</option>
+              <option value="Activo">Activo</option>
+              <option value="Finalizado">Finalizado</option>
+              <option value="Cancelado">Cancelado</option>
+            </select>
+          </div>
+          <div className="director-form-group">
+            <button
+              type="button"
+              className="director-clear-filter"
+              onClick={() =>
+                setFiltrosGrupos({
+                  nombre_proyecto: "",
+                  asignatura: "",
+                  estado: "",
+                })
+              }
+            >
+              Limpiar Filtros
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Tabla */}
+      <div className="director-users-table-container">
+        <p>Total de grupos: {listaGruposFiltrada.length}</p>
+        <table className="director-users-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Proyecto</th>
+              <th>Asignatura</th>
+              <th>Docente</th>
+              <th>Estudiantes</th>
+              <th>Estado</th>
+              <th>Asesorías</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {listaGruposFiltrada.length > 0 ? (
+              listaGruposFiltrada.map((grupo) => (
+                <tr key={grupo.id}>
+                  <td>{grupo.id}</td>
+                  <td>{grupo.nombre_proyecto || <em>Sin nombre</em>}</td>
+                  <td>{grupo.asignatura?.nombre}</td>
+                  <td>{grupo.docente?.nombre_usuario}</td>
+                  <td>
+                    <div className="grupo-estudiantes-cell">
+                      <span className="grupo-estudiantes-contador">
+                        {(grupo.estudiantes || []).length} estudiante
+                        {(grupo.estudiantes || []).length !== 1 ? "s" : ""}
+                      </span>
+                      <div className="grupo-chips-container">
+                        {(grupo.estudiantes || []).map((est) => (
+                          <span
+                            key={est.id}
+                            className="grupo-chip grupo-chip-readonly"
+                          >
+                            {est.nombre_usuario}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span
+                      className={
+                        grupo.estado === "Activo"
+                          ? "director-status-activo"
+                          : "director-status-inactivo"
+                      }
+                    >
+                      {grupo.estado}
+                    </span>
+                    {grupo.es_clon && (
+                      <span
+                        className="director-badge-derivado"
+                        title="Este grupo es continuación de otro (derivado por clonación)"
+                      >
+                        Continuación
+                      </span>
+                    )}
+                  </td>
+                  <td style={{ textAlign: "center" }}>
+                    {grupo.total_asesorias ?? 0}
+                  </td>
+                  <td>
+                    <div className="director-table-actions">
+                      {/* Editar — bloqueado si el grupo está en estado terminal */}
+                      <button
+                        className="director-edit-button"
+                        onClick={() => handleEditarGrupo(grupo)}
+                        title={
+                          ["Finalizado", "Cancelado"].includes(grupo.estado)
+                            ? `Grupo ${grupo.estado.toLowerCase()}: no se puede editar`
+                            : "Editar grupo"
+                        }
+                        disabled={["Finalizado", "Cancelado"].includes(
+                          grupo.estado,
+                        )}
+                      >
+                        ✏️
+                      </button>
+
+                      {/* Clonar — visible solo en estados terminales */}
+                      {["Finalizado", "Cancelado"].includes(grupo.estado) && (
+                        <button
+                          className="director-edit-button director-clonar-button"
+                          onClick={() => abrirFormularioClonacion(grupo)}
+                          title="Crear nuevo grupo basado en este"
+                        >
+                          📋
+                        </button>
+                      )}
+
+                      {/* Eliminar — solo si el grupo nunca tuvo asesorías */}
+                      {(grupo.total_asesorias ?? 0) === 0 && (
+                        <button
+                          className="director-delete-button"
+                          onClick={() => handleEliminarGrupo(grupo)}
+                          title="Eliminar grupo"
+                        >
+                          🗑️
+                        </button>
+                      )}
+
+                      {/* Finalizar / Cancelar — cuando tiene asesorías y sigue Activo */}
+                      {(grupo.total_asesorias ?? 0) > 0 &&
+                        grupo.estado === "Activo" && (
+                          <>
+                            <button
+                              className="director-edit-button"
+                              onClick={() =>
+                                handleCambiarEstadoGrupo(grupo, "Finalizado")
+                              }
+                              title={
+                                (grupo.asesorias_activas ?? 0) > 0
+                                  ? "No se puede finalizar: tiene asesorías en curso o aprobadas"
+                                  : "Finalizar grupo"
+                              }
+                              disabled={(grupo.asesorias_activas ?? 0) > 0}
+                            >
+                              ✅
+                            </button>
+                            <button
+                              className="director-delete-button"
+                              onClick={() =>
+                                handleCambiarEstadoGrupo(grupo, "Cancelado")
+                              }
+                              title={
+                                (grupo.asesorias_activas ?? 0) > 0
+                                  ? "No se puede cancelar: tiene asesorías en curso o aprobadas"
+                                  : "Cancelar grupo"
+                              }
+                              disabled={(grupo.asesorias_activas ?? 0) > 0}
+                            >
+                              🚫
+                            </button>
+                          </>
+                        )}
+                    </div>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="8" className="director-no-results">
+                  No se encontraron grupos con los filtros aplicados
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+
+  const formCrearGrupo = (
+    <form onSubmit={handleCrearGrupo} className="director-user-form">
+      <div className="director-form-group">
+        <label>Nombre del Proyecto</label>
+        <input
+          type="text"
+          value={nuevoGrupo.nombre_proyecto}
+          onChange={(e) =>
+            setNuevoGrupo({ ...nuevoGrupo, nombre_proyecto: e.target.value })
+          }
+          placeholder="Ej: Sistema de gestión académica"
+        />
+      </div>
+
+      <div className="director-form-group">
+        <label>Asignatura de Investigación *</label>
+        <select
+          value={nuevoGrupo.asignatura_id}
+          onChange={(e) => {
+            const asigId = e.target.value;
+            const asigSeleccionada = listaAsignaturasInvestigacion.find(
+              (a) => a.id.toString() === asigId,
+            );
+            setNuevoGrupo({
+              ...nuevoGrupo,
+              asignatura_id: asigId,
+              docente_id: "", // Resetear docente al cambiar asignatura
+            });
+            // Cargar docentes del área de la asignatura seleccionada
+            if (asigSeleccionada?.area?.id) {
+              cargarDocentesParaGrupo(asigSeleccionada.area.id);
+            } else {
+              setListaDocentesGrupo([]);
+            }
+          }}
+          required
+        >
+          <option value="">Seleccione una asignatura</option>
+          {listaAsignaturasInvestigacion.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.nombre} — {a.area?.nombre} (Sem. {a.semestre})
+            </option>
+          ))}
+        </select>
+        {listaAsignaturasInvestigacion.length === 0 && (
+          <small
+            style={{
+              color: "rgba(255,255,255,0.65)",
+              marginTop: "6px",
+              display: "block",
+            }}
+          >
+            No hay asignaturas del área de investigación registradas.
+          </small>
+        )}
+      </div>
+
+      <div className="director-form-group">
+        <label>Docente Asesor *</label>
+        <select
+          value={nuevoGrupo.docente_id}
+          onChange={(e) =>
+            setNuevoGrupo({ ...nuevoGrupo, docente_id: e.target.value })
+          }
+          required
+          disabled={!nuevoGrupo.asignatura_id}
+        >
+          <option value="">
+            {nuevoGrupo.asignatura_id
+              ? "Seleccione un docente"
+              : "Primero seleccione una asignatura"}
+          </option>
+          {listaDocentesGrupo
+            .filter((d) => d.is_active !== false)
+            .map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.nombre} — {d.subtipo_docente}
+              </option>
+            ))}
+        </select>
+        {nuevoGrupo.asignatura_id &&
+          listaDocentesGrupo.filter((d) => d.is_active !== false).length ===
+            0 && (
+            <small
+              style={{
+                color: "rgba(255,255,255,0.65)",
+                marginTop: "6px",
+                display: "block",
+              }}
+            >
+              El área de esta asignatura no tiene docentes asignados.
+            </small>
+          )}
+      </div>
+
+      {/* ── Selección de estudiantes con búsqueda ── */}
+      <div className="director-form-group">
+        <label>
+          Estudiantes (1 a 3) *
+          <span
+            style={{
+              fontWeight: 400,
+              marginLeft: "8px",
+              fontSize: "0.85rem",
+              opacity: 0.85,
+            }}
+          >
+            Seleccionados: {nuevoGrupo.estudiantes_ids.length}/3
+          </span>
+        </label>
+
+        {/* Chips de seleccionados */}
+        {nuevoGrupo.estudiantes_ids.length > 0 && (
+          <div className="grupo-chips-container">
+            {nuevoGrupo.estudiantes_ids.map((id) => {
+              const est = listaEstudiantesGrupo.find(
+                (e) => e.id.toString() === id,
+              );
+              return est ? (
+                <span key={id} className="grupo-chip">
+                  {est.nombre_usuario}
+                  <button
+                    type="button"
+                    className="grupo-chip-remove"
+                    onClick={() =>
+                      setNuevoGrupo({
+                        ...nuevoGrupo,
+                        estudiantes_ids: nuevoGrupo.estudiantes_ids.filter(
+                          (s) => s !== id,
+                        ),
+                      })
+                    }
+                  >
+                    ×
+                  </button>
+                </span>
+              ) : null;
+            })}
+          </div>
+        )}
+
+        {/* Buscador */}
+        <div className="director-search-input grupo-buscador">
+          <input
+            type="text"
+            placeholder="Buscar por nombre o correo..."
+            value={busquedaEstudianteNuevo}
+            onChange={(e) => setBusquedaEstudianteNuevo(e.target.value)}
+          />
+          <Search size={18} className="director-search-icon" />
+          {busquedaEstudianteNuevo && (
+            <button
+              type="button"
+              className="grupo-clear-btn"
+              onClick={() => setBusquedaEstudianteNuevo("")}
+            >
+              ×
+            </button>
+          )}
+        </div>
+
+        {/* Resultados: solo aparecen si hay texto */}
+        {busquedaEstudianteNuevo.trim() && (
+          <div className="director-docentes-checkbox-container grupo-resultados">
+            {estudiantesFiltradosNuevo.length > 0 ? (
+              estudiantesFiltradosNuevo.map((est) => {
+                const seleccionado = nuevoGrupo.estudiantes_ids.includes(
+                  est.id.toString(),
+                );
+                const lleno =
+                  nuevoGrupo.estudiantes_ids.length >= 3 && !seleccionado;
+                return (
+                  <div
+                    key={est.id}
+                    className="director-docente-checkbox-item"
+                    style={{ opacity: lleno ? 0.45 : 1 }}
+                  >
+                    <input
+                      type="checkbox"
+                      id={`est-nuevo-${est.id}`}
+                      value={est.id.toString()}
+                      checked={seleccionado}
+                      disabled={lleno}
+                      onChange={(e) => {
+                        const id = e.target.value;
+                        setNuevoGrupo({
+                          ...nuevoGrupo,
+                          estudiantes_ids: e.target.checked
+                            ? [...nuevoGrupo.estudiantes_ids, id]
+                            : nuevoGrupo.estudiantes_ids.filter(
+                                (s) => s !== id,
+                              ),
+                        });
+                      }}
+                    />
+                    <label
+                      htmlFor={`est-nuevo-${est.id}`}
+                      className="director-docente-label"
+                    >
+                      <span className="director-docente-info">
+                        <span className="director-docente-correo">
+                          {est.nombre_usuario}
+                        </span>
+                        <span className="director-docente-tipo">
+                          {est.correo} · Sem. {est.semestre} — Grupo {est.grupo}
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+                );
+              })
+            ) : (
+              <p className="grupo-sin-resultados">
+                No se encontraron estudiantes con ese criterio.
+              </p>
+            )}
+          </div>
+        )}
+
+        {!busquedaEstudianteNuevo.trim() && (
+          <p className="grupo-hint">
+            Escribe al menos un carácter para buscar estudiantes.
+          </p>
+        )}
+      </div>
+
+      <button
+        type="submit"
+        className="director-submit-button"
+        disabled={creandoGrupo}
+      >
+        {creandoGrupo ? "Creando..." : "Crear Grupo"}
+      </button>
+    </form>
+  );
+
+  const formClonarGrupo = grupoAClonar && (
+    <form onSubmit={handleClonarGrupo} className="director-user-form">
+      {/* Aviso de contexto */}
+      <div className="grupo-clonar-aviso">
+        <p>
+          📋 Continuando el proceso de{" "}
+          <strong>{grupoAClonar.nombre_proyecto}</strong>. El docente y los
+          estudiantes se mantienen para garantizar la continuidad. Solo puedes
+          cambiar el nombre del proyecto.
+        </p>
+      </div>
+
+      {/* Nombre del proyecto — único campo editable */}
+      <div className="director-form-group">
+        <label>Nombre del Proyecto</label>
+        <input
+          type="text"
+          value={datosClonacion.nombre_proyecto}
+          onChange={(e) =>
+            setDatosClonacion({
+              ...datosClonacion,
+              nombre_proyecto: e.target.value,
+            })
+          }
+          placeholder="Ej: Fortalecimiento en Desarrollo de Software – Fase 2"
+          required
+        />
+      </div>
+
+      {/* Asignatura — solo informativa */}
+      <div className="director-form-group">
+        <label>Asignatura de Investigación</label>
+        <input
+          type="text"
+          value={grupoAClonar.asignatura?.nombre || ""}
+          disabled
+          style={{ cursor: "not-allowed", opacity: 0.7 }}
+        />
+        <small className="grupo-campo-descripcion">
+          Se copia del grupo original.
+        </small>
+      </div>
+
+      {/* Docente — solo informativo */}
+      <div className="director-form-group">
+        <label>Docente Asesor</label>
+        <input
+          type="text"
+          value={grupoAClonar.docente?.nombre_usuario || ""}
+          disabled
+          style={{ cursor: "not-allowed", opacity: 0.7 }}
+        />
+        <small className="grupo-campo-descripcion">
+          El docente se mantiene para garantizar la continuidad del proceso.
+        </small>
+      </div>
+
+      {/* Estudiantes — solo informativos */}
+      <div className="director-form-group">
+        <label>Estudiantes</label>
+        <div className="grupo-chips-container">
+          {(grupoAClonar.estudiantes || []).map((est) => (
+            <span key={est.id} className="grupo-chip">
+              {est.nombre_usuario}
+            </span>
+          ))}
+        </div>
+        <small className="grupo-campo-descripcion">
+          Los estudiantes se mantienen del grupo original. Para un grupo con
+          diferentes integrantes, utiliza la opción &quot;Crear grupo&quot;.
+        </small>
+      </div>
+
+      <div className="director-form-buttons">
+        <button
+          type="submit"
+          className="director-submit-button"
+          disabled={clonandoGrupo}
+        >
+          {clonandoGrupo ? "Creando..." : "Crear Grupo (Clonar)"}
+        </button>
+        <button
+          type="button"
+          className="director-cancel-button"
+          onClick={() => {
+            setModoGestionGrupos("listar");
+            setGrupoAClonar(null);
+            setDatosClonacion({
+              nombre_proyecto: "",
+              docente_id: "",
+              estudiantes_ids: [],
+            });
+          }}
+        >
+          Cancelar
+        </button>
+      </div>
+    </form>
+  );
+
+  const esEstadoTerminal = grupoEdicionEstadoOriginal
+    ? ["Finalizado", "Cancelado"].includes(grupoEdicionEstadoOriginal)
+    : false;
+
+  const formEditarGrupo = grupoEdicion && (
+    <form onSubmit={handleSubmitEdicionGrupo} className="director-user-form">
+      {/* Nombre del proyecto — siempre editable */}
+      <div className="director-form-group">
+        <label>Nombre del Proyecto</label>
+        <input
+          type="text"
+          value={grupoEdicion.nombre_proyecto}
+          onChange={(e) =>
+            setGrupoEdicion({
+              ...grupoEdicion,
+              nombre_proyecto: e.target.value,
+            })
+          }
+          placeholder="Ej: Sistema de gestión académica"
+        />
+      </div>
+
+      {/* Asignatura — nunca editable */}
+      <div className="director-form-group">
+        <label>Asignatura de Investigación</label>
+        <input
+          type="text"
+          value={
+            listaAsignaturasInvestigacion.find(
+              (a) => a.id === parseInt(grupoEdicion.asignatura_id),
+            )?.nombre || `ID ${grupoEdicion.asignatura_id}`
+          }
+          disabled
+        />
+        <small className="grupo-campo-descripcion">
+          La asignatura no puede modificarse.
+        </small>
+      </div>
+
+      {/* Docente */}
+      <div className="director-form-group">
+        <label>Docente Asesor {!grupoEdicion.es_clon && "*"}</label>
+        {grupoEdicion.es_clon ? (
+          <>
+            <input
+              type="text"
+              value={grupoEdicion.docente_nombre}
+              disabled
+              style={{ cursor: "not-allowed", opacity: 0.7 }}
+            />
+            <small className="grupo-campo-descripcion">
+              El docente se mantiene para garantizar la continuidad del proceso.
+            </small>
+          </>
+        ) : (
+          <>
+            <select
+              value={grupoEdicion.docente_id}
+              onChange={(e) =>
+                setGrupoEdicion({ ...grupoEdicion, docente_id: e.target.value })
+              }
+              required
+            >
+              <option value="">Seleccione un docente</option>
+              {listaDocentesGrupo
+                .filter(
+                  (d) =>
+                    d.is_active !== false ||
+                    String(d.id) === String(grupoEdicion.docente_id),
+                )
+                .map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.nombre} — {d.subtipo_docente}
+                    {d.is_active === false ? " (Inactivo)" : ""}
+                  </option>
+                ))}
+            </select>
+            {listaDocentesGrupo.find(
+              (d) =>
+                String(d.id) === String(grupoEdicion.docente_id) &&
+                d.is_active === false,
+            ) && (
+              <small
+                style={{
+                  color: "#d32f2f",
+                  marginTop: "4px",
+                  display: "block",
+                  fontWeight: 600,
+                }}
+              >
+                ⚠️ El docente asignado está inactivo. Se recomienda reasignar a
+                un docente activo.
+              </small>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Estudiantes */}
+      <div className="director-form-group">
+        {grupoEdicion.es_clon ? (
+          <>
+            <label>Estudiantes</label>
+            <div className="grupo-chips-container">
+              {grupoEdicion.estudiantes_detalle.map((est) => (
+                <span key={est.id} className="grupo-chip">
+                  {est.nombre_usuario}
+                </span>
+              ))}
+            </div>
+            <small className="grupo-campo-descripcion">
+              Los estudiantes se mantienen para garantizar la continuidad del
+              proceso.
+            </small>
+          </>
+        ) : (
+          <>
+            <label>
+              Estudiantes (1 a 3) *
+              <span className="grupo-label-contador">
+                Seleccionados: {grupoEdicion.estudiantes_ids.length}/3
+              </span>
+            </label>
+
+            {grupoEdicion.estudiantes_ids.length > 0 && (
+              <div className="grupo-chips-container">
+                {grupoEdicion.estudiantes_ids.map((id) => {
+                  const est = listaEstudiantesGrupo.find(
+                    (e) => e.id.toString() === id,
+                  );
+                  return est ? (
+                    <span key={id} className="grupo-chip">
+                      {est.nombre_usuario}
+                      <button
+                        type="button"
+                        className="grupo-chip-remove"
+                        onClick={() =>
+                          setGrupoEdicion({
+                            ...grupoEdicion,
+                            estudiantes_ids:
+                              grupoEdicion.estudiantes_ids.filter(
+                                (s) => s !== id,
+                              ),
+                          })
+                        }
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ) : null;
+                })}
+              </div>
+            )}
+
+            <div className="director-search-input grupo-buscador">
+              <input
+                type="text"
+                placeholder="Buscar por nombre o correo..."
+                value={busquedaEstudianteEdicion}
+                onChange={(e) => setBusquedaEstudianteEdicion(e.target.value)}
+              />
+              <Search size={18} className="director-search-icon" />
+              {busquedaEstudianteEdicion && (
+                <button
+                  type="button"
+                  className="grupo-clear-btn"
+                  onClick={() => setBusquedaEstudianteEdicion("")}
+                >
+                  ×
+                </button>
+              )}
+            </div>
+
+            {busquedaEstudianteEdicion.trim() && (
+              <div className="director-docentes-checkbox-container grupo-resultados">
+                {estudiantesFiltradosEdicion.length > 0 ? (
+                  estudiantesFiltradosEdicion.map((est) => {
+                    const seleccionado = grupoEdicion.estudiantes_ids.includes(
+                      est.id.toString(),
+                    );
+                    const lleno =
+                      grupoEdicion.estudiantes_ids.length >= 3 && !seleccionado;
+                    return (
+                      <div
+                        key={est.id}
+                        className="director-docente-checkbox-item"
+                        style={{ opacity: lleno ? 0.45 : 1 }}
+                      >
+                        <input
+                          type="checkbox"
+                          id={`est-edit-${est.id}`}
+                          value={est.id.toString()}
+                          checked={seleccionado}
+                          disabled={lleno}
+                          onChange={(e) => {
+                            const id = e.target.value;
+                            setGrupoEdicion({
+                              ...grupoEdicion,
+                              estudiantes_ids: e.target.checked
+                                ? [...grupoEdicion.estudiantes_ids, id]
+                                : grupoEdicion.estudiantes_ids.filter(
+                                    (s) => s !== id,
+                                  ),
+                            });
+                          }}
+                        />
+                        <label
+                          htmlFor={`est-edit-${est.id}`}
+                          className="director-docente-label"
+                        >
+                          <span className="director-docente-info">
+                            <span className="director-docente-correo">
+                              {est.nombre_usuario}
+                            </span>
+                            <span className="director-docente-tipo">
+                              {est.correo} · Sem. {est.semestre} — Grupo{" "}
+                              {est.grupo}
+                            </span>
+                          </span>
+                        </label>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <p className="grupo-sin-resultados">
+                    No se encontraron estudiantes con ese criterio.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {!busquedaEstudianteEdicion.trim() && (
+              <p className="grupo-hint">
+                Escribe al menos un carácter para buscar estudiantes.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Estado — BLOQUEADO si es terminal, editable si es Activo */}
+      <div className="director-form-group">
+        <label>Estado</label>
+        {esEstadoTerminal ? (
+          <>
+            <input
+              type="text"
+              value={grupoEdicion.estado}
+              disabled
+              style={{
+                background: "rgba(255,255,255,0.15)",
+                cursor: "not-allowed",
+                color: "rgba(255,255,255,0.6)",
+              }}
+            />
+            <small className="grupo-campo-descripcion">
+              No se puede cambiar el estado porque el grupo se encuentra en un
+              estado final.
+            </small>
+          </>
+        ) : (
+          <select
+            value={grupoEdicion.estado}
+            onChange={(e) =>
+              setGrupoEdicion({ ...grupoEdicion, estado: e.target.value })
+            }
+          >
+            <option value="Activo">Activo</option>
+            <option value="Finalizado">Finalizado</option>
+            <option value="Cancelado">Cancelado</option>
+          </select>
+        )}
+      </div>
+
+      <div className="director-form-buttons">
+        <button
+          type="submit"
+          className="director-guardar-cambios-button"
+          disabled={editandoGrupo}
+        >
+          {editandoGrupo ? "Guardando..." : "Guardar Cambios"}
+        </button>
+        <button
+          type="button"
+          className="director-cancel-button"
+          onClick={() => {
+            setModoGestionGrupos("listar");
+            setGrupoEdicion(null);
+            setGrupoEdicionEstadoOriginal(null);
+            setBusquedaEstudianteEdicion("");
+          }}
+        >
+          Cancelar
+        </button>
+      </div>
+    </form>
+  );
+
+  // MODIFICAR la función renderSectionContent para mostrar mensaje cuando el director no pertenece al periodo
   const renderSectionContent = () => {
+    // Mostrar mensaje si el director no pertenece al periodo activo y está intentando acceder a una sección no permitida
+    if (
+      !directorEnPeriodoActivo &&
+      activeSection &&
+      activeSection !== "reportes-programa" &&
+      activeSection !== "reportes"
+    ) {
+      return (
+        <div className="director-section-content">
+          <div
+            className="director-mensaje director-mensaje-advertencia"
+            style={{
+              backgroundColor: "#fff3cd",
+              color: "#856404",
+              border: "1px solid #ffeeba",
+              padding: "20px",
+              borderRadius: "8px",
+              marginBottom: "20px",
+              textAlign: "center",
+            }}
+          >
+            <h3>⚠️ Acceso Restringido</h3>
+            <p>
+              {!hayPeriodoActivo
+                ? "No hay un período académico activo actualmente."
+                : "No estás vinculado al período académico activo."}
+            </p>
+            <p>
+              La gestión académica se encuentra deshabilitada. Solo es posible
+              consultar reportes.
+            </p>
+            {hayPeriodoActivo && <p>Comunícate con el administrador.</p>}
+          </div>
+        </div>
+      );
+    }
+
     if (showPerfil) {
       return <Perfil />;
     }
@@ -2474,30 +4168,49 @@ Notas importantes:
     }
 
     // Función para obtener los horarios de los docentes
-    // Función para obtener los horarios de los docentes
     const obtenerHorariosDocentes = async () => {
       setCargandoHorarios(true);
       setMensajeHorarios("");
       try {
-        const response = await fetch(
-          "http://localhost:8000/obtener-horarios-docentes/",
-          {
+        const [responseHorarios, responseDocentes] = await Promise.all([
+          fetch(
+            "https://api.academicadvising.online/obtener-horarios-docentes/",
+            {
+              method: "GET",
+              credentials: "include",
+            },
+          ),
+          fetch("https://api.academicadvising.online/listar-docentes/", {
             method: "GET",
             credentials: "include",
-          }
-        );
+          }),
+        ]);
 
-        if (!response.ok) {
+        if (!responseHorarios.ok) {
           throw new Error("Error al obtener los horarios");
         }
 
-        const data = await response.json();
-        setHorariosDocentes(data.docentes_horarios);
-        // Añadimos esta línea para marcar que ya se realizó la petición
+        const dataHorarios = await responseHorarios.json();
+
+        // Enriquecer cada docente_horario con su is_active desde listar-docentes
+        if (responseDocentes.ok) {
+          const dataDocentes = await responseDocentes.json();
+          setListaDocentes(dataDocentes);
+          const activoMap = {};
+          dataDocentes.forEach((d) => {
+            activoMap[d.id] = d.is_active;
+          });
+          const enriquecidos = (dataHorarios.docentes_horarios || []).map(
+            (dh) => ({ ...dh, is_active: activoMap[dh.docente_id] ?? true }),
+          );
+          setHorariosDocentes(enriquecidos);
+        } else {
+          setHorariosDocentes(dataHorarios.docentes_horarios);
+        }
+
         setPeticionRealizada(true);
       } catch (error) {
         setMensajeHorarios(`Error: ${error.message}`);
-        // También marcamos que ya se realizó la petición aunque haya habido un error
         setPeticionRealizada(true);
       } finally {
         setCargandoHorarios(false);
@@ -2506,12 +4219,12 @@ Notas importantes:
 
     const actualizarPermisosCreacionHorario = async (
       docenteId,
-      puedeCrearHorarios
+      puedeCrearHorarios,
     ) => {
       try {
         setActualizandoPermisos(true);
         const response = await fetch(
-          "http://localhost:8000/actualizar-permisos-docente/",
+          "https://api.academicadvising.online/actualizar-permisos-docente/",
           {
             method: "POST",
             headers: {
@@ -2522,7 +4235,7 @@ Notas importantes:
               puede_crear_horarios: puedeCrearHorarios,
             }),
             credentials: "include",
-          }
+          },
         );
 
         const data = await response.json();
@@ -2533,19 +4246,16 @@ Notas importantes:
             prevDocentes.map((docente) =>
               docente.docente_id === docenteId
                 ? { ...docente, puede_crear_horarios: puedeCrearHorarios }
-                : docente
-            )
+                : docente,
+            ),
           );
           setMensajeHorarios("Permisos de creación actualizados correctamente");
-          setTimeout(() => setMensajeHorarios(""), 3000);
         } else {
           setMensajeHorarios(`Error: ${data.mensaje}`);
-          setTimeout(() => setMensajeHorarios(""), 3000);
         }
       } catch (error) {
         console.error("Error al actualizar permisos:", error);
         setMensajeHorarios("Error al actualizar permisos");
-        setTimeout(() => setMensajeHorarios(""), 3000);
       } finally {
         setActualizandoPermisos(false);
       }
@@ -2555,11 +4265,11 @@ Notas importantes:
     const actualizarPermisosHorario = async (
       horarioId,
       puedeEditar,
-      puedeEliminar
+      puedeEliminar,
     ) => {
       try {
         const response = await fetch(
-          "http://localhost:8000/actualizar-permisos-horario/",
+          "https://api.academicadvising.online/actualizar-permisos-horario/",
           {
             method: "POST",
             headers: {
@@ -2571,7 +4281,7 @@ Notas importantes:
               puede_editar: puedeEditar,
               puede_eliminar: puedeEliminar,
             }),
-          }
+          },
         );
 
         if (!response.ok) {
@@ -2616,8 +4326,6 @@ Notas importantes:
         );
       }
 
-      // Modificación aquí: necesitamos un estado para saber si ya se hizo una petición
-      // Asumimos que hay un estado llamado 'peticionRealizada' que se actualiza en obtenerHorariosDocentes
       if (horariosDocentes.length === 0 && peticionRealizada) {
         return (
           <div className="director-gestion-horarios-sin-horarios">
@@ -2647,12 +4355,16 @@ Notas importantes:
         );
       }
 
-      // Filtrar los docentes por correo si hay un filtro
+      // Filtrar los docentes por nombre
       const docentesFiltrados = filtroCorreoHorarios
-        ? horariosDocentes.filter((docente) =>
-            docente.correo
-              .toLowerCase()
-              .includes(filtroCorreoHorarios.toLowerCase())
+        ? horariosDocentes.filter(
+            (docente) =>
+              docente.nombre_usuario
+                ?.toLowerCase()
+                .includes(filtroCorreoHorarios.toLowerCase()) ||
+              docente.correo
+                ?.toLowerCase()
+                .includes(filtroCorreoHorarios.toLowerCase()),
           )
         : horariosDocentes;
 
@@ -2688,7 +4400,7 @@ Notas importantes:
               />
               <input
                 type="text"
-                placeholder="Buscar docente por correo..."
+                placeholder="Buscar docente por nombre o correo..."
                 value={filtroCorreoHorarios}
                 onChange={(e) => setFiltroCorreoHorarios(e.target.value)}
                 className="director-gestion-horarios-buscador-input"
@@ -2715,7 +4427,7 @@ Notas importantes:
 
           {docentesFiltrados.length === 0 ? (
             <div className="director-gestion-horarios-sin-resultados">
-              <p>No se encontraron docentes con ese correo.</p>
+              <p>No se encontraron docentes con ese criterio de búsqueda.</p>
             </div>
           ) : (
             <div className="director-gestion-horarios-docentes-list">
@@ -2733,27 +4445,53 @@ Notas importantes:
                       onClick={() => toggleExpansionDocente(docente.docente_id)}
                     >
                       <div className="director-gestion-horarios-docente-info">
-                        <h3>{docente.correo}</h3>
+                        <div className="director-gestion-horarios-docente-nombre-container">
+                          <h3>{docente.nombre_usuario}</h3>
+                          <span className="director-gestion-horarios-docente-correo-secundario">
+                            {docente.correo}
+                          </span>
+                        </div>
                         <span className="director-gestion-horarios-subtipo-badge">
                           {docente.subtipo_docente}
                         </span>
                       </div>
                       <div className="director-gestion-horarios-permisos-globales">
-                        <label className="director-gestion-horarios-permiso-creacion">
-                          <input
-                            type="checkbox"
-                            checked={docente.puede_crear_horarios || false}
-                            onChange={(e) => {
-                              e.stopPropagation(); // Prevenir que se expanda al hacer clic en el checkbox
-                              actualizarPermisosCreacionHorario(
-                                docente.docente_id,
-                                e.target.checked
-                              );
+                        {docente.is_active === false ? (
+                          <span
+                            style={{
+                              fontSize: "0.78rem",
+                              color: "#fff",
+                              fontStyle: "italic",
+                              padding: "4px 10px",
+                              background: "#c62828",
+                              borderRadius: "4px",
+                              border: "1px solid #b71c1c",
+                              fontWeight: 600,
                             }}
-                            onClick={(e) => e.stopPropagation()} // También detener propagación en el click
-                          />
-                          Puede Crear Horarios
-                        </label>
+                          >
+                            🔴 Docente inactivo — permisos bloqueados
+                          </span>
+                        ) : (
+                          <label className="director-gestion-horarios-permiso-creacion">
+                            <input
+                              type="checkbox"
+                              checked={docente.puede_crear_horarios || false}
+                              onChange={(e) => {
+                                e.stopPropagation();
+                                actualizarPermisosCreacionHorario(
+                                  docente.docente_id,
+                                  e.target.checked,
+                                );
+                              }}
+                              onClick={(e) => e.stopPropagation()}
+                            />
+                            <CalendarPlus
+                              size={16}
+                              style={{ marginRight: "4px" }}
+                            />
+                            Puede Crear Horarios
+                          </label>
+                        )}
                       </div>
                       <button className="director-gestion-horarios-toggle-button">
                         {isExpanded ? "▼" : "►"}
@@ -2784,33 +4522,61 @@ Notas importantes:
                                   <td className="director-gestion-horarios-permisos-cell">
                                     <div className="director-gestion-horarios-permisos-container">
                                       <div className="director-gestion-horarios-permiso-item">
-                                        <label>
+                                        <label
+                                          style={{
+                                            opacity:
+                                              docente.is_active === false
+                                                ? 0.4
+                                                : 1,
+                                          }}
+                                        >
                                           <input
                                             type="checkbox"
                                             checked={horario.puede_editar}
+                                            disabled={
+                                              docente.is_active === false
+                                            }
                                             onChange={(e) =>
                                               actualizarPermisosHorario(
                                                 horario.id,
                                                 e.target.checked,
-                                                horario.puede_eliminar
+                                                horario.puede_eliminar,
                                               )
                                             }
+                                          />
+                                          <Pencil
+                                            size={16}
+                                            style={{ marginRight: "4px" }}
                                           />
                                           Puede Editar
                                         </label>
                                       </div>
                                       <div className="director-gestion-horarios-permiso-item">
-                                        <label>
+                                        <label
+                                          style={{
+                                            opacity:
+                                              docente.is_active === false
+                                                ? 0.4
+                                                : 1,
+                                          }}
+                                        >
                                           <input
                                             type="checkbox"
                                             checked={horario.puede_eliminar}
+                                            disabled={
+                                              docente.is_active === false
+                                            }
                                             onChange={(e) =>
                                               actualizarPermisosHorario(
                                                 horario.id,
                                                 horario.puede_editar,
-                                                e.target.checked
+                                                e.target.checked,
                                               )
                                             }
+                                          />
+                                          <Trash2
+                                            size={16}
+                                            style={{ marginRight: "4px" }}
                                           />
                                           Puede Eliminar
                                         </label>
@@ -2823,7 +4589,7 @@ Notas importantes:
                           </table>
                         ) : (
                           <p className="director-gestion-horarios-sin-horarios-docente">
-                            Este docente no tiene horarios registrados.
+                            ⚠️ Este docente no tiene horarios registrados.
                           </p>
                         )}
                       </div>
@@ -2836,10 +4602,10 @@ Notas importantes:
 
           {mensajeHorarios && (
             <div
-              className={`director-gestion-horarios-mensaje ${
+              className={`director-mensaje ${
                 mensajeHorarios.includes("Error")
-                  ? "director-gestion-horarios-error"
-                  : "director-gestion-horarios-exito"
+                  ? "director-mensaje-error"
+                  : "director-mensaje-exito"
               }`}
             >
               {mensajeHorarios}
@@ -2862,38 +4628,13 @@ Notas importantes:
       "gestion-estudiantes": (
         <div className="director-section-content">
           <h2>Gestión de Estudiantes</h2>
-          <div className="director-user-management-buttons">
-            <button
-              onClick={() => setModoGestionEstudiantes("añadir")}
-              className={
-                modoGestionEstudiantes === "añadir"
-                  ? "director-active-button"
-                  : ""
-              }
-            >
-              Añadir Estudiante
-            </button>
-            <button
-              onClick={() => setModoGestionEstudiantes("importar")}
-              className={
-                modoGestionEstudiantes === "importar"
-                  ? "director-active-button"
-                  : ""
-              }
-            >
-              Importar Estudiantes
-            </button>
-            <button
-              onClick={handleListarEstudiantes}
-              className={
-                modoGestionEstudiantes === "listar"
-                  ? "director-active-button"
-                  : ""
-              }
-            >
-              Listar Estudiantes
-            </button>
-          </div>
+          {gestionEstudiantesButtons}
+
+          {!hayPeriodoActivo && (
+            <div className="director-mensaje director-mensaje-error">
+              {mensajePeriodo}
+            </div>
+          )}
 
           {modoGestionEstudiantes === "añadir" && (
             <form
@@ -2976,8 +4717,12 @@ Notas importantes:
                   ))}
                 </select>
               </div>
-              <button type="submit" className="director-submit-button">
-                Crear Estudiante
+              <button
+                type="submit"
+                className="director-submit-button"
+                disabled={creandoEstudiante}
+              >
+                {creandoEstudiante ? "Creando..." : "Crear Estudiante"}
               </button>
             </form>
           )}
@@ -2998,6 +4743,13 @@ Notas importantes:
                   >
                     📋 Ver Formato Requerido
                   </button>
+                  <a
+                    href="/PLANTILLA-IMPORTAR-TRANSFERIR.xlsx"
+                    download="PLANTILLA-IMPORTAR-TRANSFERIR.xlsx"
+                    className="admin-download-template-button"
+                  >
+                    ⬇️ Descargar Plantilla Excel
+                  </a>
                 </div>
               </div>
 
@@ -3185,8 +4937,9 @@ Notas importantes:
                 <button
                   type="submit"
                   className="director-guardar-cambios-button"
+                  disabled={editandoEstudiante}
                 >
-                  Guardar Cambios
+                  {editandoEstudiante ? "Guardando..." : "Guardar Cambios"}
                 </button>
                 <button
                   type="button"
@@ -3220,24 +4973,13 @@ Notas importantes:
       "gestion-docentes": (
         <div className="director-section-content">
           <h2>Gestión de Docentes</h2>
-          <div className="director-user-management-buttons">
-            <button
-              onClick={() => setModoGestionDocentes("añadir")}
-              className={
-                modoGestionDocentes === "añadir" ? "director-active-button" : ""
-              }
-            >
-              Añadir Docente
-            </button>
-            <button
-              onClick={handleListarDocentes}
-              className={
-                modoGestionDocentes === "listar" ? "director-active-button" : ""
-              }
-            >
-              Listar Docentes
-            </button>
-          </div>
+          {gestionDocentesButtons}
+
+          {!hayPeriodoActivo && (
+            <div className="director-mensaje director-mensaje-error">
+              {mensajePeriodo}
+            </div>
+          )}
 
           {modoGestionDocentes === "añadir" && (
             <form onSubmit={handleCrearDocente} className="director-user-form">
@@ -3269,7 +5011,7 @@ Notas importantes:
                 />
               </div>
               <div className="director-form-group">
-                <label htmlFor="subtipoDocente">Subtipo de Docente</label>
+                <label htmlFor="subtipoDocente">Tipo de Docente</label>
                 <select
                   id="subtipoDocente"
                   value={nuevoDocente.subtipo_docente}
@@ -3299,8 +5041,12 @@ Notas importantes:
                   </option>
                 </select>
               </div>
-              <button type="submit" className="director-submit-button">
-                Crear Docente
+              <button
+                type="submit"
+                className="director-submit-button"
+                disabled={creandoDocente}
+              >
+                {creandoDocente ? "Creando..." : "Crear Docente"}
               </button>
             </form>
           )}
@@ -3341,7 +5087,7 @@ Notas importantes:
                 />
               </div>
               <div className="director-form-group">
-                <label htmlFor="subtipo">Subtipo de Docente</label>
+                <label htmlFor="subtipo">Tipo de Docente</label>
                 <input
                   type="text"
                   id="subtipo"
@@ -3391,8 +5137,9 @@ Notas importantes:
                 <button
                   type="submit"
                   className="director-guardar-cambios-button"
+                  disabled={editandoDocente}
                 >
-                  Guardar Cambios
+                  {editandoDocente ? "Guardando..." : "Guardar Cambios"}
                 </button>
                 <button
                   type="button"
@@ -3431,21 +5178,64 @@ Notas importantes:
           </div>
         </div>
       ),
-      /*"gestion-asignaturas": (
-        <div className="director-section-content">
-          <h2>Gestión de Asignaturas</h2>
-          <p>Aquí se gestionarán las asignaturas.</p>
-        </div>
-      ),*/
       "gestion-asignaturas": gestionAsignaturasContent,
-      "reportes-programa": <ReportesPrograma />,
-      reportes: (
-        /*<div className="director-section-content">
-          <h2>Reportes del Departamento</h2>
-          <p>Aquí son los Reportes de Asesorías - Departamentos -.</p>
-        </div>*/
-        <ReportesPrograma />
+      "gestion-grupos-investigacion": (
+        <div className="director-section-content">
+          <h2>Grupos de Investigación</h2>
+
+          {/* Botones de acción */}
+          <div className="director-user-management-buttons">
+            <button
+              onClick={async () => {
+                await cargarAsignaturasInvestigacion();
+                await cargarDocentesParaGrupo();
+                await cargarEstudiantesParaGrupo();
+                setNuevoGrupo({
+                  nombre_proyecto: "",
+                  asignatura_id: "",
+                  docente_id: "",
+                  estudiantes_ids: [],
+                  estado: "Activo",
+                });
+                setBusquedaEstudianteNuevo("");
+                setModoGestionGrupos("crear");
+              }}
+              className={
+                modoGestionGrupos === "crear" ? "director-active-button" : ""
+              }
+            >
+              Crear Grupo
+            </button>
+            <button
+              onClick={handleListarGrupos}
+              className={
+                modoGestionGrupos === "listar" ? "director-active-button" : ""
+              }
+            >
+              Listar Grupos
+            </button>
+          </div>
+
+          {modoGestionGrupos === "crear" && formCrearGrupo}
+          {modoGestionGrupos === "listar" && renderListaGrupos()}
+          {modoGestionGrupos === "editar" && grupoEdicion && formEditarGrupo}
+          {modoGestionGrupos === "clonar" && grupoAClonar && formClonarGrupo}
+
+          {mensajeUsuario && (
+            <div
+              className={`director-mensaje ${
+                mensajeUsuario.includes("exitosamente")
+                  ? "director-mensaje-exito"
+                  : "director-mensaje-error"
+              }`}
+            >
+              {mensajeUsuario}
+            </div>
+          )}
+        </div>
       ),
+      "reportes-programa": <ReportesPrograma />,
+      reportes: <ReportesPrograma />,
     };
 
     // Mostrar el contenido de la sección seleccionada o el contenido de bienvenida
@@ -3460,11 +5250,46 @@ Notas importantes:
 
   return (
     <div className="estudiante-background-image">
+      {showPeriodoModal && (
+        <div className="director-periodo-modal-overlay">
+          <div className="director-periodo-modal-container">
+            <div className="director-periodo-modal-icono">⚠️</div>
+            <h3 className="director-periodo-modal-titulo">
+              {!hayPeriodoActivo
+                ? "No hay un período académico activo actualmente."
+                : "No estás vinculado al período académico activo."}
+            </h3>
+            <p className="director-periodo-modal-texto">
+              La gestión académica se encuentra deshabilitada. Solo es posible
+              consultar reportes.
+            </p>
+            {hayPeriodoActivo && (
+              <p className="director-periodo-modal-texto">
+                Comunícate con el administrador.
+              </p>
+            )}
+            <button
+              className="director-periodo-modal-boton"
+              onClick={() => setShowPeriodoModal(false)}
+            >
+              Entendido
+            </button>
+          </div>
+        </div>
+      )}
       <div className="estudiante-container">
         {/* Barra de navegación unificada con nueva estructura */}
-        <nav className="estudiante-navbar-unified">
+        <nav
+          ref={navbarRef}
+          className="estudiante-navbar-unified"
+          style={{ position: "relative" }}
+        >
+          {/* ── Logos + título ── */}
           <div className="estudiante-nav-left">
-            <div className="estudiante-nav-logos" onClick={() => window.location.reload()}>
+            <div
+              className="estudiante-nav-logos"
+              onClick={() => window.location.reload()}
+            >
               <div className="estudiante-nav-logo">
                 <img
                   src={logoImage}
@@ -3483,23 +5308,18 @@ Notas importantes:
             <h1 className="estudiante-welcome-text">{welcomeText}</h1>
           </div>
 
+          {/* ── Opciones escritorio + acciones + hamburguesa ── */}
           <div className="estudiante-nav-right-combined">
-            <ul className="estudiante-nav-options-right">
-              {options.map((option) => (
-                <li key={option.id}>
-                  <a
-                    href="#"
-                    onClick={() => handleSectionClick(option.id)}
-                    className={
-                      activeSection === option.id ? "director-active" : ""
-                    }
-                  >
-                    {option.icon && <option.icon size={18} />}
-                    <span>{option.label}</span>
-                  </a>
-                </li>
-              ))}
+            {/* Lista horizontal — oculta si desborda o pantalla ≤ 1366px */}
+            <ul
+              ref={navOptionsRef}
+              className="estudiante-nav-options-right"
+              style={navOverflows ? { display: "none" } : {}}
+            >
+              {renderNavOptions()}
             </ul>
+
+            {/* Acciones de usuario — siempre visibles */}
             <div className="estudiante-user-actions-only">
               <button
                 className="estudiante-user-menu-button"
@@ -3516,7 +5336,97 @@ Notas importantes:
                 <LogOut size={16} />
               </button>
             </div>
+
+            {/* Botón hamburguesa — visible en ≤ 1366px O cuando las opciones desbordan */}
+            <button
+              className={`estudiante-hamburger-btn${showMobileMenu ? " open" : ""}`}
+              style={navOverflows ? { display: "flex" } : {}}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowUserMenu(false);
+                setShowMobileMenu((prev) => !prev);
+              }}
+              aria-label="Abrir menú de navegación"
+            >
+              <span />
+              <span />
+              <span />
+            </button>
           </div>
+
+          {/* ── Menú desplegable móvil ── */}
+          {showMobileMenu && (
+            <div className="estudiante-mobile-menu open">
+              {/* Opciones de navegación principales */}
+              {options.map((option) => {
+                const habilitado = botonHabilitado(option.id);
+                const isActive = activeSection === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    className={`estudiante-mobile-menu-item${isActive ? " estudiante-active" : ""}${!habilitado ? " docente-disabled" : ""}`}
+                    onClick={() => {
+                      if (!habilitado) return;
+                      setShowMobileMenu(false);
+                      handleSectionClick(option.id);
+                    }}
+                    disabled={!habilitado}
+                    title={
+                      !habilitado
+                        ? "No disponible fuera del periodo activo"
+                        : ""
+                    }
+                  >
+                    {option.icon && <option.icon size={18} />}
+                    {option.label}
+                    {!habilitado && " 🔒"}
+                  </button>
+                );
+              })}
+
+              <div className="estudiante-mobile-menu-divider" />
+
+              {/* Perfil */}
+              <button
+                className="estudiante-mobile-menu-item"
+                onClick={() => {
+                  setShowMobileMenu(false);
+                  setShowPerfil(true);
+                  setShowCambiarClave(false);
+                  setActiveSection("");
+                }}
+              >
+                <UserCircle size={18} />
+                Mi Perfil
+              </button>
+
+              {/* Cambiar Clave */}
+              <button
+                className="estudiante-mobile-menu-item"
+                onClick={() => {
+                  setShowMobileMenu(false);
+                  setShowCambiarClave(true);
+                  setShowPerfil(false);
+                  setActiveSection("");
+                }}
+              >
+                <Lock size={18} />
+                Cambiar Clave
+              </button>
+
+              {/* Cerrar Sesión */}
+              <button
+                className="estudiante-mobile-menu-item danger"
+                onClick={() => {
+                  setShowMobileMenu(false);
+                  confirmLogout();
+                }}
+              >
+                <LogOut size={18} />
+                Cerrar Sesión
+              </button>
+            </div>
+          )}
         </nav>
         {showUserMenu && (
           <div className="estudiante-user-menu-dropdown">
@@ -3564,19 +5474,19 @@ Notas importantes:
           </div>
         )}
 
-        <div className="director-footer-bar">
+        <div className="estudiante-footer-bar">
           <img
             src={logoImage}
             alt="Logo Cesmag"
-            className="director-footer-logo"
+            className="estudiante-footer-logo"
           />
-          <span className="director-footer-text">
+          <span className="estudiante-footer-text">
             Todos los derechos son reservados © {new Date().getFullYear()}
           </span>
           <img
             src={centreLogo}
             alt="Logo Central"
-            className="director-footer-logo"
+            className="estudiante-footer-logo"
           />
         </div>
       </div>

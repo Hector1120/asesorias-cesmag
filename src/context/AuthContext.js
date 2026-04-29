@@ -13,7 +13,7 @@ export const AuthProvider = ({ children }) => {
 
   const verificarSesion = async () => {
     try {
-      const response = await fetch('http://localhost:8000/verificar-sesion/', {
+      const response = await fetch('https://api.academicadvising.online/verificar-sesion/', {
         method: 'GET',
         credentials: 'include', // Importante para enviar cookies
       });
@@ -36,7 +36,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (correo, contraseña) => {
     try {
-      const response = await fetch('http://localhost:8000/login/', {
+      const response = await fetch('https://api.academicadvising.online/login/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -77,7 +77,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     try {
-      await fetch('http://localhost:8000/logout/', {
+      await fetch('https://api.academicadvising.online/logout/', {
         method: 'POST',
         credentials: 'include',
       });

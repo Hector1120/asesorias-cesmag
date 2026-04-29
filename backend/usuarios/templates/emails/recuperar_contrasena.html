@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Recuperación de Contraseña</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: #f0f4f8;
+      padding: 32px 16px;
+      color: #1a2332;
+    }
+    .wrapper {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      border: 1px solid #e2e8f0;
+    }
+    .stripe {
+      height: 5px;
+      background: linear-gradient(90deg, #d97706, #f59e0b, #fbbf24);
+    }
+    .header {
+      background: linear-gradient(135deg, #0f2444 0%, #1e3a5f 60%, #1e4d8c 100%);
+      padding: 24px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header .logos {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .header .logos img {
+      height: 46px;
+      width: auto;
+      object-fit: contain;
+    }
+    .header .title {
+      text-align: right;
+      margin-left: auto;
+    }
+    .header .title h1 {
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+    .header .title p {
+      color: rgba(255,255,255,0.6);
+      font-size: 0.75rem;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+    .body {
+      padding: 32px 36px 28px;
+    }
+    .greeting {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f2444;
+      margin-bottom: 12px;
+    }
+    .text {
+      font-size: 0.875rem;
+      color: #374151;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+    /* Caja destacada de contraseña */
+    .password-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 8px;
+      padding: 22px 24px;
+      margin: 20px 0;
+      text-align: center;
+    }
+    .password-box h4 {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #92400e;
+      margin-bottom: 12px;
+    }
+    .password-value {
+      font-family: 'Courier New', monospace;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #92400e;
+      background: #fef3c7;
+      display: inline-block;
+      padding: 8px 24px;
+      border-radius: 8px;
+      border: 1px dashed #f59e0b;
+      margin-bottom: 10px;
+    }
+    .password-email {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-top: 6px;
+    }
+    .password-email span {
+      font-weight: 600;
+      color: #374151;
+    }
+    /* Alert roja */
+    .alert {
+      border-radius: 8px;
+      padding: 13px 16px;
+      margin: 20px 0;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+    .alert-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+    .cta-wrap { text-align: center; margin: 28px 0 8px; }
+    .cta-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #ffffff !important;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 700;
+      padding: 13px 36px;
+      border-radius: 8px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 14px rgba(217,119,6,0.35);
+    }
+    hr { border: none; border-top: 1px solid #e5e7eb; margin: 24px 0; }
+    .footer {
+      background: #f8fafc;
+      border-top: 1px solid #e5e7eb;
+      padding: 18px 36px;
+      text-align: center;
+    }
+    .footer .brand {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+    .footer p {
+      font-size: 0.72rem;
+      color: #9ca3af;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+
+    <div class="stripe"></div>
+
+    <div class="header">
+      <div class="logos">
+        <img src="cid:logo_cesmag" alt="Universidad CESMAG"/>
+        <img src="cid:logo_app" alt="Academic Advising"/>
+      </div>
+      <div class="title">
+        <h1>Sistema de Asesorías</h1>
+        <p>Universidad CESMAG</p>
+      </div>
+    </div>
+
+    <div class="body">
+      <p class="greeting">Recuperación de contraseña 🔑</p>
+      <p class="text">
+        Hemos generado una nueva contraseña temporal para tu cuenta en el
+        <strong>Sistema de Asesorías Academic Advising</strong>.
+        Úsala para iniciar sesión y cámbiala de inmediato.
+      </p>
+
+      <!-- Caja de contraseña -->
+      <div class="password-box">
+        <h4>Tu nueva contraseña temporal</h4>
+        <div class="password-value">{{ nueva_contraseña }}</div>
+        <p class="password-email">Cuenta: <span>{{ correo }}</span></p>
+      </div>
+
+      <div class="alert">
+        <span class="alert-icon">⚠️</span>
+        <span>
+          <strong>Cambia esta contraseña</strong> inmediatamente después de
+          iniciar sesión. Si no solicitaste este cambio, contacta al administrador.
+        </span>
+      </div>
+
+      <hr/>
+
+      <div class="cta-wrap">
+        <a href="https://app.academicadvising.online" class="cta-btn">
+          Iniciar sesión ahora
+        </a>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span class="brand">Academic Advising — Universidad CESMAG</span>
+      <p>Este es un correo automático, por favor no respondas directamente.</p>
+    </div>
+
+  </div>
+</body>
+</html>

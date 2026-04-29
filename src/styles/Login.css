@@ -16,7 +16,7 @@
   background: rgba(20, 33, 61, 0.3); /* Azul oscuro transparente */
   padding: 2rem;
   border-radius: 20px;
-  box-shadow: 
+  box-shadow:
     0 20px 40px rgba(0, 0, 0, 0.3),
     0 0 0 1px rgba(255, 255, 255, 0.1);
   width: 320px;
@@ -50,7 +50,7 @@
   justify-content: center;
   padding: 15px;
   margin-bottom: 15px;
-  box-shadow: 
+  box-shadow:
     0 8px 25px rgba(20, 33, 61, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
   position: relative;
@@ -136,7 +136,7 @@
   border-color: rgba(255, 255, 255, 0.6);
   background: rgba(255, 255, 255, 0.2);
   transform: translateY(-2px);
-  box-shadow: 
+  box-shadow:
     0 8px 25px rgba(255, 255, 255, 0.1),
     0 0 0 3px rgba(255, 255, 255, 0.1);
   text-align: left;
@@ -188,7 +188,7 @@
   max-width: 280px;
   padding: 14px;
   /*background: #143853;*/
-  background: #376d7f ; 
+  background: #376d7f ;
   /*background: rgba(3, 64, 129, 0.8); /* Azul oscuro semi-transparente */
   color: white;
   border: 2px solid #366172;
@@ -198,7 +198,7 @@
   font-size: 1rem;
   font-weight: 600;
   box-sizing: border-box;
-  box-shadow: 
+  box-shadow:
     0 8px 25px rgba(3, 64, 129, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
   transition: all 0.3s ease;
@@ -225,7 +225,7 @@
   background: #225167;
   border-color: rgba(20, 33, 61, 0.3);
   transform: translateY(-3px);
-  box-shadow: 
+  box-shadow:
     0 12px 35px rgba(3, 64, 129, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
@@ -273,9 +273,8 @@
 
 /* Mensaje de error transparente */
 .error-message {
-  color: #fed7d7;
-  background: rgba(254, 178, 178, 0.1);
-  border: 1px solid rgba(254, 178, 178, 0.3);
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(216, 16, 32, 0.95), rgba(165, 14, 24, 0.95));
   padding: 8px 12px;
   border-radius: 8px;
   margin: 8px 0;
@@ -315,32 +314,31 @@
   animation: fadeInUp 0.6s ease-out;
 }
 
-/* Responsividad mejorada */
+/* Responsividad: solo dispositivos pequeños */
 @media (max-width: 480px) {
   .login-box {
-    width: 85%;
-    padding: 1.5rem 1.2rem;
-    margin: 0 20px;
+    width: 88%;
+    padding: 1.5rem 1rem;
+    margin-top: 70px; /* evita que logo-cesmag lo tape */
   }
-  
-  .logo-cesmag {
-    width: 100px;
-    top: 15px;
-    left: 15px;
+
+  .login-box .logo-container {
+    width: calc(100% - 24px);
+    align-self: center;
   }
-  
-  .logo {
+
+  .login-box .logo {
     width: 160px;
   }
-  
-  .form-container {
-    padding: 20px 15px;
+
+  .login-box .form-container {
+    padding: 15px 10px;
   }
-  
-  .input-field,
-  .password-container,
-  .login-button,
-  .error-message {
+
+  .login-box .input-field,
+  .login-box .password-container,
+  .login-box .login-button,
+  .login-box .error-message {
     max-width: 100%;
   }
 }

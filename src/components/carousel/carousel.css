@@ -1,3 +1,7 @@
+/* ============================================================
+   CAROUSEL.CSS - Versión Responsive Mejorada
+   ============================================================ */
+
 body,
 html {
   margin: 0;
@@ -5,8 +9,11 @@ html {
   width: 100%;
   height: 100%;
   font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
+
+/* ============================================================
+   CAROUSEL WRAPPER - Contenedor principal
+   ============================================================ */
 
 .carousel-wrapper {
   display: flex;
@@ -14,16 +21,16 @@ html {
   justify-content: center;
   align-items: center;
   width: 100%;
-  /*padding: 2rem 1rem;*/
-  
+  padding: 1rem;
+  box-sizing: border-box;
 }
+
+/* ============================================================
+   CAROUSEL CONTAINER - Contenedor del slider
+   ============================================================ */
 
 .carousel-container {
   width: 100%;
-  /*max-width: 800px;
-  height: 70vh;
-  min-height: 500px;*/
-  box-sizing: border-box;
   max-width: 900px;
   height: auto;
   padding: 10px;
@@ -31,11 +38,11 @@ html {
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
   position: relative;
+  box-sizing: border-box;
 }
 
 .carousel-container::before {
@@ -57,22 +64,25 @@ html {
 
 .carousel-container:hover {
   transform: translateY(-5px);
-  box-shadow: 0 35px 60px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: 0 35px 60px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
+
+/* ============================================================
+   CAROUSEL SLIDE - Estilos de cada slide
+   ============================================================ */
 
 .carousel-slide {
   display: flex;
   justify-content: center;
   align-items: center;
   width: 100%;
-  height: 100%;
   position: relative;
 }
 
 .carousel-image {
   width: 100%;
-  height: 100%;
+  height: auto;
+  max-height: 500px;
   object-fit: cover;
   border-radius: 25px;
   transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
@@ -95,6 +105,7 @@ html {
   border-radius: 25px;
   opacity: 0;
   transition: opacity 0.3s ease;
+  pointer-events: none;
 }
 
 .carousel-image:hover::after {
@@ -106,7 +117,10 @@ html {
   filter: brightness(1.1) saturate(1.2);
 }
 
-/* Personalización de los puntos de navegación */
+/* ============================================================
+   SLICK CAROUSEL - Personalización de navegación
+   ============================================================ */
+
 .slick-dots {
   bottom: 20px !important;
   z-index: 10;
@@ -144,7 +158,6 @@ html {
   box-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
 }
 
-/* Personalización de las flechas */
 .slick-prev,
 .slick-next {
   z-index: 10;
@@ -179,21 +192,54 @@ html {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-/* Sección de imágenes informativas */
+/* ============================================================
+   INFO SECTION - Sección de información académica
+   ============================================================ */
+
 .info-section {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1400px;
   margin-top: 4rem;
-  padding: 0 1rem;
+  padding: 0 1.5rem;
+  box-sizing: border-box;
 }
+
+.section-title {
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #ffffff 0%, #e0e7ff 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 1rem;
+  text-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.section-subtitle {
+  text-align: center;
+  font-size: 1.2rem;
+  color: #ffffff;
+  margin-bottom: 2rem;
+  font-weight: 300;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   INFO GRID - Grid de tarjetas informativas
+   ============================================================ */
 
 .info-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 2.5rem;
-  margin-top: 2rem;
+  margin-top: 1rem;
 }
 
+/* Tarjetas informativas */
 .info-card {
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(20px);
@@ -202,6 +248,7 @@ html {
   overflow: hidden;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
+  width: 100%;
 }
 
 .info-card::before {
@@ -226,66 +273,66 @@ html {
   border-color: rgba(255, 255, 255, 0.3);
 }
 
+/* Layout de imagen y texto - para desktop */
+.layout-image-first {
+  display: flex;
+  flex-direction: row;
+}
+
+.layout-text-first {
+  display: flex;
+  flex-direction: row-reverse;
+}
+
+/* Imagen en las tarjetas */
 .info-image {
-  width: 100%;
-  height: 250px;
+  width: 50%;
+  height: auto;
+  min-height: 300px;
   object-fit: cover;
   transition: all 0.4s ease;
+  flex-shrink: 0;
 }
 
 .info-card:hover .info-image {
-  transform: scale(1.05);
-  filter: brightness(1.1);
+  transform: scale(1.02);
+  filter: brightness(1.05);
 }
 
+/* Contenido de las tarjetas */
 .info-content {
-  padding: 2rem;
+  width: 50%;
+  padding: 2.5rem;
   color: white;
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 .info-title {
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   font-weight: 700;
   margin-bottom: 1rem;
   background: linear-gradient(135deg, #ffffff 0%, #e0e7ff 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
 .info-description {
   font-size: 1rem;
   line-height: 1.6;
-  /*color: rgba(255, 255, 255, 0.9);*/
   color: #ffffff;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
-.section-title {
-  text-align: center;
-  font-size: 2.5rem;
-  font-weight: 800;
-  background: linear-gradient(135deg, #ffffff 0%, #e0e7ff 100%);
-  /*-webkit-background-clip: text;*/
-  /*-webkit-text-fill-color: transparent;*/
-  background-clip: text;
+/* ============================================================
+   ANIMACIONES
+   ============================================================ */
 
-  margin-bottom: 1rem;
-  text-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.section-subtitle {
-  text-align: center;
-  font-size: 1.2rem;
-  /*color: rgba(255, 255, 255, 0.8);*/
-  color:#ffffff;
-  margin-bottom: 0;
-  font-weight: 300;
-}
-
-/* Animaciones */
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -305,57 +352,463 @@ html {
   animation-delay: 0.2s;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .carousel-container {
-    width: 95%;
-    height: 60vh;
-    min-height: 400px;
-  }
+/* ============================================================
+   RESPONSIVE DESIGN - MEJORADO
+   ============================================================ */
 
+/* Pantallas grandes (desktop) */
+@media (min-width: 1400px) {
+  .info-section {
+    max-width: 1400px;
+  }
+  
+  .info-image {
+    min-height: 350px;
+  }
+  
+  .info-content {
+    padding: 3rem;
+  }
+  
+  .info-title {
+    font-size: 1.8rem;
+  }
+  
+  .info-description {
+    font-size: 1.05rem;
+  }
+  
+  .section-title {
+    font-size: 2.8rem;
+  }
+  
+  .section-subtitle {
+    font-size: 1.3rem;
+  }
+}
+
+/* Pantallas desktop medianas */
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .info-section {
+    max-width: 1200px;
+  }
+  
+  .info-image {
+    min-height: 320px;
+  }
+  
+  .info-content {
+    padding: 2.5rem;
+  }
+  
+  .info-title {
+    font-size: 1.6rem;
+  }
+}
+
+/* Pantallas desktop pequeñas */
+@media (min-width: 992px) and (max-width: 1199px) {
+  .info-section {
+    max-width: 1100px;
+    padding: 0 1.5rem;
+  }
+  
+  .info-image {
+    min-height: 280px;
+  }
+  
+  .info-content {
+    padding: 2rem;
+  }
+  
+  .info-title {
+    font-size: 1.5rem;
+  }
+  
+  .info-description {
+    font-size: 0.95rem;
+  }
+}
+
+/* Pantallas tablet (portrait) - aquí cambiamos a layout vertical */
+@media (max-width: 991px) {
+  .carousel-container {
+    max-width: 95%;
+    padding: 8px;
+  }
+  
+  .carousel-image {
+    max-height: 450px;
+  }
+  
   .section-title {
     font-size: 2rem;
   }
-
+  
+  .section-subtitle {
+    font-size: 1.1rem;
+    padding: 0 1rem;
+    margin-bottom: 1.5rem;
+  }
+  
   .info-grid {
-    grid-template-columns: 1fr;
     gap: 2rem;
   }
+  
+  /* En tablet y móvil, las tarjetas se muestran en vertical */
+  .layout-image-first,
+  .layout-text-first {
+    flex-direction: column !important;
+  }
+  
+  .info-image {
+    width: 100%;
+    height: 250px;
+    min-height: auto;
+  }
+  
+  .info-content {
+    width: 100%;
+    padding: 1.8rem;
+  }
+  
+  .info-title {
+    font-size: 1.4rem;
+  }
+  
+  .info-description {
+    font-size: 0.95rem;
+  }
+  
+  /* Ajuste de flechas en tablet */
+  .slick-prev,
+  .slick-next {
+    width: 45px;
+    height: 45px;
+  }
+  
+  .slick-prev {
+    left: 15px;
+  }
+  
+  .slick-next {
+    right: 15px;
+  }
+  
+  .slick-prev:before,
+  .slick-next:before {
+    font-size: 20px;
+  }
+}
 
+/* Pantallas móviles grandes */
+@media (max-width: 768px) {
+  .carousel-wrapper {
+    padding: 0.75rem;
+  }
+  
+  .carousel-container {
+    padding: 6px;
+    border-radius: 20px;
+  }
+  
+  .carousel-image {
+    max-height: 380px;
+    border-radius: 18px;
+  }
+  
+  .section-title {
+    font-size: 1.8rem;
+  }
+  
+  .section-subtitle {
+    font-size: 1rem;
+    padding: 0 0.5rem;
+  }
+  
+  .info-section {
+    margin-top: 2.5rem;
+    padding: 0 1rem;
+  }
+  
+  .info-grid {
+    gap: 1.5rem;
+  }
+  
+  .info-image {
+    height: 220px;
+  }
+  
+  .info-content {
+    padding: 1.5rem;
+  }
+  
+  .info-title {
+    font-size: 1.3rem;
+    margin-bottom: 0.75rem;
+  }
+  
+  .info-description {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  
+  /* Ajuste de puntos de navegación */
+  .slick-dots {
+    bottom: 15px !important;
+  }
+  
+  .slick-dots li {
+    width: 10px;
+    height: 10px;
+    margin: 0 4px;
+  }
+  
+  .slick-dots li button {
+    width: 10px;
+    height: 10px;
+  }
+  
+  .slick-dots li.slick-active button {
+    transform: scale(1.2);
+  }
+  
+  /* Ajuste de flechas en móvil */
   .slick-prev,
   .slick-next {
     width: 40px;
     height: 40px;
   }
-
+  
   .slick-prev {
-    left: 15px;
+    left: 12px;
   }
-
+  
   .slick-next {
-    right: 15px;
+    right: 12px;
+  }
+  
+  .slick-prev:before,
+  .slick-next:before {
+    font-size: 18px;
   }
 }
 
-@media (max-width: 480px) {
+/* Pantallas móviles pequeñas */
+@media (max-width: 576px) {
   .carousel-wrapper {
-    padding: 1rem 0.5rem;
+    padding: 0.5rem;
   }
-
+  
   .carousel-container {
-    height: 50vh;
-    min-height: 350px;
+    padding: 5px;
+    border-radius: 16px;
   }
-
+  
+  .carousel-image {
+    max-height: 280px;
+    border-radius: 14px;
+  }
+  
+  .section-title {
+    font-size: 1.5rem;
+  }
+  
+  .section-subtitle {
+    font-size: 0.9rem;
+  }
+  
+  .info-section {
+    margin-top: 2rem;
+    padding: 0 0.75rem;
+  }
+  
+  .info-grid {
+    gap: 1.25rem;
+  }
+  
+  .info-image {
+    height: 200px;
+  }
+  
   .info-content {
-    padding: 1.5rem;
+    padding: 1.25rem;
   }
-
+  
   .info-title {
+    font-size: 1.2rem;
+  }
+  
+  .info-description {
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+  
+  .slick-prev,
+  .slick-next {
+    width: 34px;
+    height: 34px;
+  }
+  
+  .slick-prev {
+    left: 8px;
+  }
+  
+  .slick-next {
+    right: 8px;
+  }
+  
+  .slick-prev:before,
+  .slick-next:before {
+    font-size: 16px;
+  }
+  
+  .slick-dots {
+    bottom: 12px !important;
+  }
+  
+  .slick-dots li {
+    width: 8px;
+    height: 8px;
+    margin: 0 3px;
+  }
+  
+  .slick-dots li button {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+/* Pantallas muy pequeñas (≤ 375px) */
+@media (max-width: 375px) {
+  .carousel-image {
+    max-height: 220px;
+  }
+  
+  .section-title {
     font-size: 1.3rem;
   }
+  
+  .section-subtitle {
+    font-size: 0.85rem;
+  }
+  
+  .info-image {
+    height: 180px;
+  }
+  
+  .info-title {
+    font-size: 1.1rem;
+  }
+  
+  .info-description {
+    font-size: 0.8rem;
+  }
+  
+  .info-content {
+    padding: 1rem;
+  }
+  
+  .slick-prev,
+  .slick-next {
+    width: 30px;
+    height: 30px;
+  }
+  
+  .slick-prev:before,
+  .slick-next:before {
+    font-size: 14px;
+  }
+}
 
-  .section-title {
-    font-size: 1.8rem;
+/* Orientación horizontal en móviles */
+@media (max-width: 768px) and (orientation: landscape) {
+  .carousel-container {
+    max-width: 90%;
+  }
+  
+  .carousel-image {
+    max-height: 320px;
+  }
+  
+  .info-section {
+    margin-top: 2rem;
+  }
+  
+  /* En landscape, mantener layout vertical pero ajustar alturas */
+  .info-image {
+    height: 200px;
+  }
+  
+  .info-content {
+    padding: 1.2rem;
+  }
+  
+  .info-title {
+    font-size: 1.2rem;
+  }
+  
+  .info-description {
+    font-size: 0.85rem;
+  }
+}
+
+/* Mejoras de accesibilidad para touch devices */
+@media (hover: none) and (pointer: coarse) {
+  .slick-prev,
+  .slick-next {
+    width: 44px;
+    height: 44px;
+  }
+  
+  .slick-dots li {
+    width: 12px;
+    height: 12px;
+  }
+  
+  .slick-dots li button {
+    width: 12px;
+    height: 12px;
+  }
+  
+  .info-card {
+    cursor: pointer;
+  }
+  
+  .info-card:active {
+    transform: scale(0.98);
+  }
+}
+
+/* Soporte para modo oscuro */
+@media (prefers-color-scheme: dark) {
+  .carousel-container,
+  .info-card {
+    background: rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* Reducción de animaciones para usuarios que prefieren menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+  .carousel-container,
+  .carousel-image,
+  .info-card,
+  .slick-prev,
+  .slick-next,
+  .slick-dots li button {
+    transition: none;
+    animation: none;
+  }
+  
+  .carousel-container:hover {
+    transform: none;
+  }
+  
+  .info-card:hover {
+    transform: none;
+  }
+  
+  .carousel-image:hover {
+    transform: none;
   }
 }

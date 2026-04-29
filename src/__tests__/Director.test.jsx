@@ -179,7 +179,7 @@ describe("Director", () => {
       
       await waitFor(() => {
         expect(fetch).toHaveBeenCalledWith(
-          "http://localhost:8000/limpiar-horarios/",
+          "https://api.academicadvising.online/limpiar-horarios/",
           expect.objectContaining({
             method: "POST"
           })

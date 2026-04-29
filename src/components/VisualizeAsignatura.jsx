@@ -15,7 +15,7 @@ const VisualizarAsignatura = () => {
       try {
         setLoading(true);
         const response = await fetch(
-          "http://localhost:8000/obtener-asignaturas-docente/",
+          "https://api.academicadvising.online/obtener-asignaturas-docente/",
           {
             method: "GET",
             headers: {

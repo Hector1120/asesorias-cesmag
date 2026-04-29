@@ -11,7 +11,6 @@ import {
   BookOpen,
   Users,
   GraduationCap,
-  Star
 } from "lucide-react";
 import "../styles/PagePerfil.css";
 import { useAuth } from "../context/AuthContext";
@@ -29,14 +28,14 @@ const Perfil = () => {
         setLoading(true);
 
         const response = await fetch(
-          "http://localhost:8000/obtener-perfil-usuario/",
+          "https://api.academicadvising.online/obtener-perfil-usuario/",
           {
             method: "GET",
             credentials: "include",
             headers: {
               "Content-Type": "application/json",
             },
-          }
+          },
         );
 
         console.log("Response status:", response.status);
@@ -45,7 +44,7 @@ const Perfil = () => {
           const errorText = await response.text();
           console.error("Error response:", errorText);
           throw new Error(
-            `HTTP error! status: ${response.status}, message: ${errorText}`
+            `HTTP error! status: ${response.status}, message: ${errorText}`,
           );
         }
 
@@ -82,8 +81,8 @@ const Perfil = () => {
       const year = date.getFullYear();
 
       let hours = date.getHours();
-      const minutes = date.getMinutes().toString().padStart(2, '0');
-      const ampm = hours >= 12 ? 'pm' : 'am';
+      const minutes = date.getMinutes().toString().padStart(2, "0");
+      const ampm = hours >= 12 ? "pm" : "am";
 
       hours = hours % 12;
       hours = hours ? hours : 12;
@@ -108,7 +107,9 @@ const Perfil = () => {
               </div>
               <div className="perfil-item-content">
                 <span className="perfil-label">Semestre</span>
-                <p className="perfil-value">{perfil.semestre || "No especificado"}</p>
+                <p className="perfil-value">
+                  {perfil.semestre || "No especificado"}
+                </p>
               </div>
             </div>
             <div className="perfil-item">
@@ -117,44 +118,26 @@ const Perfil = () => {
               </div>
               <div className="perfil-item-content">
                 <span className="perfil-label">Grupo</span>
-                <p className="perfil-value">{perfil.grupo || "No especificado"}</p>
+                <p className="perfil-value">
+                  {perfil.grupo || "No especificado"}
+                </p>
               </div>
             </div>
           </>
         );
       case "Docente":
         return (
-          <>
-            <div className="perfil-item">
-              <div className="perfil-item-icon">
-                <GraduationCap size={20} strokeWidth={2} />
-              </div>
-              <div className="perfil-item-content">
-                <span className="perfil-label">Tipo de Docente</span>
-                <p className="perfil-value">{perfil.subtipo_docente || "No especificado"}</p>
-              </div>
+          <div className="perfil-item">
+            <div className="perfil-item-icon">
+              <GraduationCap size={20} strokeWidth={2} />
             </div>
-            <div className="perfil-item">
-              <div className="perfil-item-icon">
-                <Star size={20} strokeWidth={2} />
-              </div>
-              <div className="perfil-item-content">
-                <span className="perfil-label">Calificación Promedio</span>
-                <div className="perfil-rating-container">
-                  <p className="perfil-value perfil-rating">
-                    {perfil.calificacion_promedio 
-                      ? `${perfil.calificacion_promedio} / 5.0` 
-                      : "Sin calificaciones"}
-                  </p>
-                  {perfil.total_asesorias_calificadas > 0 && (
-                    <span className="perfil-rating-count">
-                      ({perfil.total_asesorias_calificadas} {perfil.total_asesorias_calificadas === 1 ? 'asesoría' : 'asesorías'})
-                    </span>
-                  )}
-                </div>
-              </div>
+            <div className="perfil-item-content">
+              <span className="perfil-label">Tipo de Docente</span>
+              <p className="perfil-value">
+                {perfil.subtipo_docente || "No especificado"}
+              </p>
             </div>
-          </>
+          </div>
         );
       case "Director":
         return (
@@ -164,7 +147,9 @@ const Perfil = () => {
             </div>
             <div className="perfil-item-content">
               <span className="perfil-label">Tipo de Director</span>
-              <p className="perfil-value">{perfil.subtipo_director || "No especificado"}</p>
+              <p className="perfil-value">
+                {perfil.subtipo_director || "No especificado"}
+              </p>
             </div>
           </div>
         );
@@ -205,7 +190,8 @@ const Perfil = () => {
             <UserCircle size={80} strokeWidth={1.5} className="perfil-icon" />
           </div>
           <h2 className="perfil-title">
-            ¡Bienvenido a tu Perfil, {perfil?.nombre_usuario || usuario?.nombre_usuario || "Usuario"}!
+            ¡Bienvenido a tu Perfil,{" "}
+            {perfil?.nombre_usuario || usuario?.nombre_usuario || "Usuario"}!
           </h2>
           <p className="perfil-subtitle">
             <Info /> Información de tu cuenta
@@ -229,7 +215,9 @@ const Perfil = () => {
             </div>
             <div className="perfil-item-content">
               <span className="perfil-label">Nombre y Apellido</span>
-              <p className="perfil-value">{perfil?.nombre_usuario || "No especificado"}</p>
+              <p className="perfil-value">
+                {perfil?.nombre_usuario || "No especificado"}
+              </p>
             </div>
           </div>
 
@@ -263,8 +251,9 @@ const Perfil = () => {
             <div className="perfil-item-content">
               <span className="perfil-label">Estado de Cuenta</span>
               <span
-                className={`perfil-status ${perfil.is_active ? "status-active" : "status-inactive"
-                  }`}
+                className={`perfil-status ${
+                  perfil.is_active ? "status-active" : "status-inactive"
+                }`}
               >
                 {perfil.is_active ? "Activo" : "Inactivo"}
               </span>

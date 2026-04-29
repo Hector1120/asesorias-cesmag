@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import "../styles/Login.css"; 
+import "../styles/Login.css";
 import logo from "../assets/logo.png";
 import logoCesmag from "../assets/logo_cesmag2.png";
 
@@ -28,16 +28,28 @@ const RecuperarContraseña = () => {
   const handleRecuperar = async () => {
     setError("");
     setMensaje("");
+
+    // Validación campo vacío
+    if (!correo.trim()) {
+      setError("No se ha ingresado el correo");
+      return;
+    }
+
     try {
-      const response = await fetch("http://localhost:8000/recuperar-contraseña/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ correo }),
-      });
-  
+      const response = await fetch(
+        "https://api.academicadvising.online/recuperar-contraseña/",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ correo }),
+        },
+      );
+
       const data = await response.json();
       if (response.ok) {
-        window.alert("Se ha enviado una nueva contraseña a tu correo institucional.");
+        window.alert(
+          "Se ha enviado una nueva contraseña a tu correo institucional.",
+        );
       } else {
         window.alert(data.mensaje || "Error al recuperar la contraseña.");
       }

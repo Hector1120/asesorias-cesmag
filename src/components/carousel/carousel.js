@@ -21,14 +21,14 @@ const academicInfo = [
     title: "Asesoría Académica en Ingeniería de Sistemas",
     description:
       "La asesoría académica en el programa de Ingeniería de Sistemas de la Universidad CESMAG es fundamental para fortalecer el proceso formativo de los estudiantes. A través de un acompañamiento cercano, se orienta en la comprensión de conceptos clave, el desarrollo de proyectos y la resolución de dificultades académicas, favoreciendo el rendimiento y la permanencia estudiantil.",
-    image: "/images/asesoria3.png", // Reemplaza con tu imagen
+    image: "/images/asesoria1.png", // Reemplaza con tu imagen
   },
   {
     id: 2,
     title: "Importancia del Acompañamiento Académico",
     description:
       "En Ingeniería de Sistemas, las asesorías permiten consolidar conocimientos prácticos y teóricos, impulsando la participación en proyectos de innovación tecnológica y el desarrollo de competencias profesionales. Este espacio garantiza que los estudiantes cuenten con apoyo constante, mejorando su desempeño académico y su preparación para los retos del sector tecnológico.",
-    image: "/images/asesoria4.png", // Reemplaza con tu imagen
+    image: "/images/asesoria2.png", // Reemplaza con tu imagen
   },
 ];
 

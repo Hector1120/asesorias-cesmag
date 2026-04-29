@@ -90,7 +90,7 @@ const CambiarClave = () => {
     }
 
     try {
-      const response = await fetch('http://localhost:8000/cambiar-contraseña/', {
+      const response = await fetch('https://api.academicadvising.online/cambiar-contraseña/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
